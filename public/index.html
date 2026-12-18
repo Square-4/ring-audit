@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ring-audit</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background: #ffffff;
+      color: #111827;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 272px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; }
+    }
+
+    /* Sidebar */
+    aside {
+      background: #f8fafc;
+      border-right: 1px solid #e5e7eb;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    @media (max-width: 820px) {
+      aside { border-right: 0; border-bottom: 1px solid #e5e7eb; }
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .brand img { width: 24px; height: 24px; }
+    .brand strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand span {
+      margin-left: auto;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .side-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    .wallet-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: block;
+      color: #111827;
+    }
+    .wallet-btn:hover { border-color: #cbd5e1; }
+    .wallet-btn.active { border-color: #2563eb; background: #eff6ff; }
+    .wallet-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
+    .wallet-addr { color: #6b7280; font-size: 11.5px; margin-top: 2px; }
+    .wallet-bal { margin-top: 6px; font-size: 12px; color: #374151; }
+
+    .action-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .action-row input {
+      width: 74px;
+      padding: 5px 7px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    button.btn {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #111827;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button.btn:hover { background: #f3f4f6; }
+    button.btn.primary { background: #111827; color: #ffffff; border-color: #111827; }
+    button.btn.primary:hover { background: #1f2937; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+
+    .side-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    /* Main workspace */
+    main { padding: 22px 26px 48px; min-width: 0; }
+    .lookup {
+      display: grid;
+      grid-template-columns: 1fr 1fr 220px auto;
+      gap: 10px;
+      align-items: end;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    @media (max-width: 1020px) {
+      .lookup { grid-template-columns: 1fr; }
+    }
+    .lookup label {
+      display: block;
+      font-size: 11.5px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .lookup input {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+      color: #111827;
+      background: #ffffff;
+    }
+    .lookup input:focus { outline: none; border-color: #2563eb; }
+
+    .notice {
+      margin-top: 12px;
+      padding: 8px 11px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      display: none;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+    }
+    .notice.show { display: block; }
+    .notice.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+    .summary-line {
+      margin: 16px 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .summary-stats { color: #374151; }
+    .summary-stats b { color: #111827; }
+    .hash-ok { color: #15803d; font-weight: 600; }
+    .hash-bad { color: #b91c1c; font-weight: 600; }
+
+    /* Explorer table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid #e5e7eb;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+    th {
+      background: #f9fafb;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #6b7280;
+    }
+    tr.tx-row { cursor: pointer; }
+    tr.tx-row:hover { background: #f9fafb; }
+    tr.tx-detail td { background: #fcfcfd; padding: 12px 14px; }
+    .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 780px) { .slot-grid { grid-template-columns: 1fr; } }
+    .raw-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 5px;
+      padding: 9px 11px;
+      background: #ffffff;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .raw-title { font-size: 11.5px; font-weight: 600; color: #4b5563; margin-bottom: 5px; }
+
+    .logs-wrap { margin-top: 24px; }
+    .logs-pre {
+      margin: 0;
+      padding: 10px 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 5px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11.5px;
+      color: #374151;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <img src="/logo.svg" alt="ring-audit" />
+        <strong>ring-audit</strong>
+        <span>devnet</span>
+      </div>
+
+      <div>
+        <div class="side-label">Devnet wallets</div>
+        <button type="button" class="wallet-btn" id="btnWalletB">
+          <div class="wallet-top"><span>recv</span><span class="mono" id="privB">-</span></div>
+          <div class="wallet-addr mono" id="addrB">loading...</div>
+          <div class="wallet-bal mono" id="pubB">public: -</div>
+        </button>
+        <button type="button" class="wallet-btn" id="btnWalletA">
+          <div class="wallet-top"><span>main</span><span class="mono" id="privA">-</span></div>
+          <div class="wallet-addr mono" id="addrA">loading...</div>
+          <div class="wallet-bal mono" id="pubA">public: -</div>
+        </button>
+      </div>
+
+      <div>
+        <div class="side-label">Devnet actions</div>
+        <div class="action-row">
+          <input type="text" id="amtDeposit" value="0.05" aria-label="Deposit SOL" />
+          <button type="button" class="btn" id="btnDeposit">Deposit</button>
+        </div>
+        <div class="action-row">
+          <input type="text" id="amtSend" value="0.01" aria-label="Transfer SOL" />
+          <button type="button" class="btn" id="btnSend">Send to recv</button>
+        </div>
+        <div class="action-row" style="margin-bottom:0;">
+          <button type="button" class="btn" id="btnTee">Attest TEE</button>
+          <button type="button" class="btn" id="btnRefresh">Refresh</button>
+        </div>
+      </div>
+
+      <div class="side-foot">
+        <a href="/api/audit/csv">Export CSV</a>
+        <a href="/api/audit/json">Export JSON</a>
+      </div>
+    </aside>
+
+    <main>
+      <form class="lookup" id="inspectForm">
+        <div>
+          <label for="vkInput">Viewing key (32-byte hex)</label>
+          <input type="text" id="vkInput" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="addrInput">Shielded address (99-byte hex)</label>
+          <input type="text" id="addrInput" spellcheck="false" autocomplete="off" />
+        </div>
+        <div>
+          <label for="sigInput">Tx signature (optional)</label>
+          <input type="text" id="sigInput" spellcheck="false" autocomplete="off" placeholder="optional" />
+        </div>
+        <button type="submit" class="btn primary" id="btnVerify">Inspect</button>
+      </form>
+
+      <div id="notice" class="notice"></div>
+
+      <div class="summary-line" id="summaryLine">
+        <span class="summary-stats">Loading devnet state...</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Signature</th>
+            <th>Slot</th>
+            <th>Public chain</th>
+            <th>ViewingKey decoded</th>
+            <th>Commitment</th>
+          </tr>
+        </thead>
+        <tbody id="txBody">
+          <tr><td colspan="5" style="color:#6b7280;">Loading...</td></tr>
+        </tbody>
+      </table>
+
+      <div class="logs-wrap">
+        <div class="side-label">RPC / Prover trace</div>
+        <pre class="logs-pre" id="traceLog">waiting...</pre>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let state = null;
+    let activeWallet = "b";
+    let expandedSig = null;
+
+    function showNotice(text, isErr = false) {
+      const el = document.getElementById("notice");
+      if (!text) { el.className = "notice"; el.textContent = ""; return; }
+      el.className = "notice show" + (isErr ? " err" : "");
+      el.textContent = text;
+    }
+
+    function setBusy(on) {
+      for (const b of document.querySelectorAll("button")) b.disabled = on;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function short(s, head = 6, tail = 5) {
+      return s.length <= head + tail + 2 ? s : `${s.slice(0, head)}..${s.slice(-tail)}`;
+    }
+
+    function setActiveWallet(which) {
+      activeWallet = which;
+      document.getElementById("btnWalletA").classList.toggle("active", which === "a");
+      document.getElementById("btnWalletB").classList.toggle("active", which === "b");
+    }
+
+    function fillInputs(w) {
+      document.getElementById("vkInput").value = w.bundle.viewingKeyHex;
+      document.getElementById("addrInput").value = w.bundle.shieldedAddressHex;
+      document.getElementById("sigInput").value = (w.bundle.signatures || [])[0] || "";
+    }
+
+    function renderWallets(wallets) {
+      const a = wallets.a;
+      const b = wallets.b;
+      document.getElementById("addrA").textContent = short(a.address, 8, 6);
+      document.getElementById("addrA").title = a.address;
+      document.getElementById("pubA").textContent = `pub ${a.publicSol.toFixed(4)} SOL`;
+      document.getElementById("privA").textContent = `${a.shieldedSol.toFixed(4)} shielded`;
+
+      document.getElementById("addrB").textContent = short(b.address, 8, 6);
+      document.getElementById("addrB").title = b.address;
+      document.getElementById("pubB").textContent = `pub ${b.publicSol.toFixed(4)} SOL`;
+      document.getElementById("privB").textContent = `${b.shieldedSol.toFixed(4)} shielded`;
+    }
+
+    function renderResult(r) {
+      const hashStatus = r.allHashesMatch
+        ? `<span class="hash-ok">Poseidon match ok</span>`
+        : `<span class="hash-bad">No verified hash</span>`;
+
+      document.getElementById("summaryLine").innerHTML = `
+        <span class="summary-stats">
+          <b>${r.matchedTxs}</b> matched (${r.scannedEvents} scanned) ·
+          in <b>${esc(r.inflowsSol)} SOL</b> ·
+          out <b>${esc(r.outflowsSol)} SOL</b> ·
+          net <b>${esc(r.netSol)} SOL</b>
+        </span>
+        <span>${hashStatus}</span>
+      `;
+
+      const tbody = document.getElementById("txBody");
+      if (!r.txs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:#6b7280;">No matching outputs for this viewing key.</td></tr>';
+        return;
+      }
+
+      if (!expandedSig || !r.txs.some((t) => t.signature === expandedSig)) {
+        expandedSig = r.txs[0].signature;
+      }
+
+      tbody.innerHTML = r.txs.map((tx) => {
+        const pubCol = tx.chainSlots.map((s) => `${s.encoding} (${s.bytes}B)`).join(", ");
+        const decCol = tx.decodedSlots.map((s) => `${s.kind} ${s.sol} SOL`).join(", ");
+        const commitCol = tx.decodedSlots.every((s) => s.hashMatch !== false) ? "verified" : "mismatch";
+        const isOpen = tx.signature === expandedSig;
+
+        const pubRaw = tx.chainSlots
+          .map((s) => `slot[${s.index}] ${s.encoding} ${s.bytes}B\ncommit ${s.commitmentHex}`)
+          .join("\n\n");
+
+        const decRaw = tx.decodedSlots
+          .map((s) => {
+            const line1 = `slot[${s.index}] ${s.kind} ${s.sol} SOL (${s.lamports} lamports)`;
+            const line2 = s.hashMatch === true
+              ? `hash   ${s.computedCommitment} (match)`
+              : s.hashMatch === false
+                ? `hash   mismatch`
+                : `sender ephemeral decrypt -> ${s.counterpartyPk}`;
+            return `${line1}\n${line2}`;
+          })
+          .join("\n\n");
+
+        return `
+          <tr class="tx-row" data-sig="${esc(tx.signature)}">
+            <td class="mono"><a href="${esc(tx.explorerUrl)}" target="_blank" rel="noreferrer">${esc(short(tx.signature, 8, 6))} ↗</a></td>
+            <td class="mono">${esc(tx.slot)}</td>
+            <td class="mono" style="color:#6b7280;">${esc(pubCol)}</td>
+            <td class="mono">${esc(decCol)}</td>
+            <td class="mono" style="color:${commitCol === "verified" ? "#15803d" : "#b91c1c"};">${commitCol}</td>
+          </tr>
+          ${isOpen ? `
+            <tr class="tx-detail">
+              <td colspan="5">
+                <div class="slot-grid">
+                  <div>
+                    <div class="raw-title">On-chain payload (what Solscan sees)</div>
+                    <div class="raw-box">${esc(pubRaw)}</div>
+                  </div>
+                  <div>
+                    <div class="raw-title">Decrypted with ViewingKey (net ${esc(tx.netDeltaSol)} SOL)</div>
+                    <div class="raw-box">${esc(decRaw)}</div>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          ` : ""}
+        `;
+      }).join("");
+
+      for (const row of tbody.querySelectorAll("tr.tx-row")) {
+        row.onclick = (e) => {
+          if (e.target && e.target.tagName === "A") return;
+          const sig = row.getAttribute("data-sig");
+          expandedSig = expandedSig === sig ? null : sig;
+          renderResult(r);
+        };
+      }
+    }
+
+    function renderTrace(timings) {
+      if (!timings || !timings.length) {
+        document.getElementById("traceLog").textContent = "(empty)";
+        return;
+      }
+      document.getElementById("traceLog").textContent = timings
+        .slice(0, 12)
+        .map((t) => `${t.op.padEnd(36)} ${String(t.ms).padStart(5)} ms   ${t.note}`)
+        .join("\n");
+    }
+
+    async function api(url, opts) {
+      setBusy(true);
+      try {
+        const res = await fetch(url, opts);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        return data;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function refresh(force = false) {
+      showNotice("Syncing devnet state...");
+      try {
+        const data = await api(force ? "/api/state?refresh=1" : "/api/state");
+        state = data;
+        renderWallets(data.wallets);
+        setActiveWallet("b");
+        fillInputs(data.wallets.b);
+        renderResult(data.result);
+        renderTrace(data.timings);
+        showNotice("");
+      } catch (e) {
+        showNotice(e.message, true);
+      }
+    }
+
+    async function inspectCurrent() {
+      showNotice("Inspecting via Photon...");
+      try {
+        const sig = document.getElementById("sigInput").value.trim();
+        const bundle = {
+          label: activeWallet === "a" ? "main" : activeWallet === "b" ? "recv" : "custom",
+          viewingKeyHex: document.getElementById("vkInput").value.trim(),
+          shieldedAddressHex: document.getElementById("addrInput").value.trim(),
+          ...(sig ? { signatures: [sig] } : {}),
+        };
+        const data = await api("/api/audit", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ bundle }),
+        });
+        renderResult(data.result);
+        if (state && data.result.timings) {
+          state.timings = [...data.result.timings, ...state.timings].slice(0, 20);
+          renderTrace(state.timings);
+        }
+        showNotice("");
+      } catch (e) {
+        showNotice(e.message, true);
+      }
+    }
+
+    document.getElementById("inspectForm").onsubmit = (e) => { e.preventDefault(); inspectCurrent(); };
+    document.getElementById("vkInput").oninput = () => setActiveWallet("");
+    document.getElementById("addrInput").oninput = () => setActiveWallet("");
+
+    document.getElementById("btnWalletA").onclick = () => {
+      if (!state) return;
+      setActiveWallet("a");
+      fillInputs(state.wallets.a);
+      inspectCurrent();
+    };
+    document.getElementById("btnWalletB").onclick = () => {
+      if (!state) return;
+      setActiveWallet("b");
+      fillInputs(state.wallets.b);
+      inspectCurrent();
+    };
+    document.getElementById("btnRefresh").onclick = () => refresh(true);
+
+    document.getElementById("btnTee").onclick = async () => {
+      showNotice("Checking Nitro TEE attestation...");
+      try {
+        const res = await api("/api/attest", { method: "POST" });
+        if (state) {
+          state.timings = [...res.timings, ...state.timings].slice(0, 20);
+          renderTrace(state.timings);
+        }
+        showNotice("TEE attestation ok");
+      } catch (e) { showNotice(e.message, true); }
+    };
+
+    document.getElementById("btnDeposit").onclick = async () => {
+      const amountSol = Number(document.getElementById("amtDeposit").value);
+      showNotice(`Depositing ${amountSol} SOL...`);
+      try {
+        const data = await api("/api/shield", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ amountSol }),
+        });
+        state = data;
+        renderWallets(data.wallets);
+        renderResult(data.result);
+        renderTrace(data.timings);
+        showNotice(`Deposited (${data.signature})`);
+      } catch (e) { showNotice(e.message, true); }
+    };
+
+    document.getElementById("btnSend").onclick = async () => {
+      const amountSol = Number(document.getElementById("amtSend").value);
+      showNotice(`Proving and sending ${amountSol} SOL...`);
+      try {
+        const data = await api("/api/transfer", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ amountSol }),
+        });
+        state = data;
+        renderWallets(data.wallets);
+        setActiveWallet("b");
+        fillInputs(data.wallets.b);
+        renderResult(data.result);
+        renderTrace(data.timings);
+        showNotice(`Sent (${data.signature})`);
+      } catch (e) { showNotice(e.message, true); }
+    };
+
+    refresh(false);
+  </script>
+</body>
+</html>
