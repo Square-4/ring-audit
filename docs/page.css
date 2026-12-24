@@ -56,6 +56,10 @@ h1 em { font-style: normal; display: inline-block; line-height: .98; color: var(
 section { padding: 96px 0; }
 .sub { color: var(--quiet); font-size: 1.08rem; max-width: 39em; margin-top: 16px; }
 
+.answer { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin-top: 36px; color: var(--quiet); }
+.answer strong { flex-basis: 100%; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 750; letter-spacing: -.025em; line-height: 1.1; color: var(--text); }
+.answer code { font: 500 .92rem var(--mono); color: var(--text); overflow-wrap: anywhere; }
+.why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 44px; } .why h3 { font-size: 1.2rem; } .why p { margin: 10px 0 0; color: var(--quiet); max-width: 34em; }
 .net { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; margin-top: 40px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
 .net > div { padding: 20px 24px 22px 0; } .net > div + div { border-left: 1px solid var(--rule); padding-left: 24px; }
 .net small { display: block; color: var(--quiet); font-size: .92rem; } .net strong { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
@@ -86,4 +90,4 @@ td code, .sub code { font: 500 .88em var(--mono); color: var(--text); }
 footer { background: var(--ink); color: #cdd4f7; padding: 40px 0; font-size: .95rem; } footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center; } footer a { color: #fff; } footer p { margin-right: auto; max-width: 44em; }
 
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 46px; padding-top: 24px; } .top { padding-bottom: 60px; } section { padding: 68px 0; } .ledger { gap: 40px; } }
-@media (max-width: 640px) { header nav { gap: 16px; } header nav a:not(.keep) { display: none; } .ledger, .attacks li, .net { grid-template-columns: minmax(0, 1fr); } .net > div + div { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; } .slip { padding: 24px 20px 36px; } .stamp { top: 66px; right: 16px; font-size: 1rem; } .amount { margin-top: 44px; } }
+@media (max-width: 640px) { header nav { gap: 16px; } header nav a:not(.keep) { display: none; } .ledger, .attacks li, .net, .why { grid-template-columns: minmax(0, 1fr); } .net > div + div { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; } .slip { padding: 24px 20px 36px; } .stamp { top: 66px; right: 16px; font-size: 1rem; } .amount { margin-top: 44px; } }

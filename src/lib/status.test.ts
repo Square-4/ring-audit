@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { isLocalRequest } from "./local-only.ts";
-import { classify, mergeStatus, versionsToCheck, type Status } from "./status.ts";
+import { versionToUse } from "./recommend.ts";
+import { classify, mergeStatus, versionsToCheck, type Status, type StepState, type VersionResult } from "./status.ts";
 
 test("only a chain answer counts as broken", () => {
   assert.deepEqual(classify({ ran: true, err: null }), { state: "works" });
@@ -23,6 +24,15 @@ test("history keeps one entry per day", () => {
   s = mergeStatus(s, next("2026-12-25T01:00:00Z"));
   assert.deepEqual(s.history.map((h) => h.date), ["2026-12-24", "2026-12-25"]);
   assert.deepEqual(s.history[0]!.results["1.0.0"], ["works", "fails"]);
+});
+
+test("recommends only a version that can deposit and pay", () => {
+  const v = (version: string, deposit: StepState, transfer: StepState): VersionResult => ({
+    version, published: "", deposit: { state: deposit }, transfer: { state: transfer },
+  });
+  assert.equal(versionToUse([v("3", "works", "untested"), v("2", "works", "works"), v("1", "works", "works")])?.version, "2");
+  assert.equal(versionToUse([v("3", "works", "fails"), v("2", "fails", "works")]), undefined);
+  assert.equal(versionToUse([]), undefined);
 });
 
 test("picks the newest real releases", () => {

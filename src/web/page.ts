@@ -1,4 +1,5 @@
 import { decodeReceipt, encodeReceipt, formatReceiptAmount, verifyReceipt, type Receipt, type ReceiptReport } from "../lib/receipt.ts";
+import { versionToUse } from "../lib/recommend.ts";
 import type { Status, StepResult, VersionResult } from "../lib/status.ts";
 import example from "./example.json" with { type: "json" };
 
@@ -110,7 +111,7 @@ function step(s: StepResult, better: string | undefined): Node {
 }
 
 function row(v: VersionResult, st: Status): Node {
-  const better = st.versions.find((o) => o.transfer.state === "works" && o.deposit.state === "works")?.version;
+  const better = versionToUse(st.versions)?.version;
   const days = st.history.filter((h) => h.results[v.version]).slice(-30);
   const bars = el("div", { class: "days", role: "img", "aria-label": `${days.length} day(s) checked, ${days.filter((d) => d.results[v.version]![1] === "works").length} working` });
   for (const d of days) bars.append(el("i", { "data-s": d.results[v.version]![1], title: `${d.date}: ${d.results[v.version]![1]}` }));
@@ -131,9 +132,17 @@ async function versions(): Promise<void> {
       $("stale").hidden = false;
       $("stale").textContent = `This result is ${Math.floor(hours / 24)} days old. The network may have changed since.`;
     }
+    const use = versionToUse(st.versions);
+    $("answer").replaceChildren(
+      ...(use
+        ? [el("strong", {}, `Use ${use.version}`), el("span", {}, "It could deposit and pay at the last check."), el("code", {}, `npm install @heliuslabs/spr@${use.version}`)]
+        : [el("strong", {}, "No version is confirmed"), el("span", {}, "None of them could both deposit and pay at the last check. The table shows what happened.")]),
+    );
+    $("answer").dataset.tone = use ? "good" : "warn";
     $("rows").replaceChildren(...st.versions.map((v) => row(v, st)));
   } catch {
     $("netWhen").textContent = $("checkedWhen").textContent = "Not available";
+    $("answer").replaceChildren(el("span", {}, "The latest answer is not available."));
     $("rows").replaceChildren(el("tr", {}, el("td", { colspan: "4" }, "Could not load the latest check. Reload the page to try again.")));
   }
 }

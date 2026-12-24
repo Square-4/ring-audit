@@ -63,6 +63,7 @@
   <div class="wrap">
     <h2>Is it my code, or did the network change?</h2>
     <p class="sub">On 24 December 2026 our payments failed with the code still unchanged. The devnet program had moved on, and our SDK had not. This table tries each version of <code>@heliuslabs/spr</code> on devnet so you can tell in seconds.</p>
+    <div class="answer" id="answer" role="status">Loading the latest answer…</div>
     <div class="net">
       <div><small>Network program last replaced</small><strong id="netWhen">Loading…</strong></div>
       <div><small>Last checked</small><strong id="checkedWhen">Loading…</strong></div>
@@ -73,6 +74,10 @@
         <thead><tr><th scope="col">SDK version</th><th scope="col">Deposit</th><th scope="col">Private payment</th><th scope="col">Payment history</th></tr></thead>
         <tbody id="rows"><tr><td colspan="4">Loading the latest check…</td></tr></tbody>
       </table>
+    </div>
+    <div class="why">
+      <div><h3>Why old versions stopped</h3><p>Helius turned off proofs made on your own device, for security. Now an approved server makes each proof, and the network asks for signed evidence of that. <a href="https://www.youtube.com/watch?v=JtmjoSgd1qU&amp;t=1905s">Hear Helius explain it (15 Dec 2026)</a></p></div>
+      <div><h3>The next change to expect</h3><p>Helius plans to move to a new proof system by the end of March 2027, and says apps that use the current one will need changes. This table is checked every day, so the change will show here. <a href="https://www.youtube.com/watch?v=JtmjoSgd1qU&amp;t=2196s">Hear the plan</a></p></div>
     </div>
   </div>
 </section>

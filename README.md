@@ -47,7 +47,9 @@ What the payment was for, who the payer is in real life, or that the money is st
 
 ## Version check
 
-On 24 December 2026 payments from this repo failed although the code had not changed. The devnet program had started to require a prover attestation, and `0.9.0-alpha` does not send one (`7091 MissingAttestation`).
+On 24 December 2026 payments from this repo failed although the code had not changed. The devnet program had started to require a prover attestation, and `0.9.0-alpha` does not send one (`7091 MissingAttestation`). Helius had explained the reason on 15 December: proofs made on the user's device were turned off for security, so a server makes them now ([recording, 31:45](https://www.youtube.com/watch?v=JtmjoSgd1qU&t=1905s)). The proof system is planned to change again by the end of March 2027, so expect another break.
+
+The page starts with one answer, the newest version that can both deposit and pay, and then shows the evidence for each version.
 
 `npm run version-check` installs each published version by itself, builds a deposit and a private payment, and **simulates** them. Nothing is sent. Only a refusal by the program counts as "fails". A timeout or a server error is "could not test". Results go to [`docs/status.json`](docs/status.json).
 
