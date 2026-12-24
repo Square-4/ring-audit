@@ -103,7 +103,7 @@ function step(s: StepResult, better: string | undefined): Node {
   if (s.state === "fails") {
     const why =
       s.error === "MissingAttestation"
-        ? "The network now wants signed proof of which prover was used. This version does not send it."
+        ? "Devnet now wants signed proof of which prover was used. This version does not send it."
         : "The network refuses what this version sends.";
     box.append(el("p", {}, el("code", {}, `${s.code} ${s.error}`), ` ${why}${better ? ` Move to ${better}.` : ""}`));
   }
