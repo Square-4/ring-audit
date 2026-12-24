@@ -1,0 +1,16 @@
+/* Shared by the public page and the local app. */
+@font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Spline Sans Mono"; src: url("fonts/spline-sans-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+:root {
+  --ink: #141d57; --ink-deep: #0d143f; --carbon: #3448d4; --mark: #ffd23f;
+  --sheet: #ffffff; --desk: #eff1fa; --rule: #d3d8ee; --text: #1a2148; --quiet: #5a628c;
+  --bad: #c22f1c; --bad-tint: #fdecea; --warn: #8a5a00; --warn-tint: #fff5d6; --good: #14694a; --good-tint: #e3f4ec;
+  --sans: "Schibsted Grotesk", system-ui, sans-serif; --mono: "Spline Sans Mono", ui-monospace, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--desk); color: var(--text); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--carbon); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); border-radius: 4px; }
+button { font: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } html { scroll-behavior: auto !important; } }

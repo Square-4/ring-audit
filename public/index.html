@@ -3,237 +3,83 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ring-audit</title>
+  <title>RingAudit</title>
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="stylesheet" href="/base.css" />
   <style>
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
-    body {
-      background: #ffffff;
-      color: #111827;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 13.5px;
-      line-height: 1.45;
-    }
-    a { color: #2563eb; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code, .mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-    }
+    html, body { height: 100%; }
+    body { font-size: 14.5px; line-height: 1.5; }
+    code, .mono { font-family: var(--mono); font-size: 12.5px; }
+    .shell { display: grid; grid-template-columns: 288px minmax(0, 1fr); min-height: 100vh; }
 
-    .shell {
-      display: grid;
-      grid-template-columns: 272px 1fr;
-      min-height: 100vh;
-    }
-    @media (max-width: 820px) {
-      .shell { grid-template-columns: 1fr; }
-    }
+    aside { background: var(--ink); color: #d5dbf8; padding: 24px 20px; display: flex; flex-direction: column; gap: 30px; }
+    .brand { display: flex; align-items: center; gap: 11px; color: #fff; }
+    .brand img { width: 34px; height: 34px; }
+    .brand strong { font-size: 19px; font-weight: 750; letter-spacing: -.02em; }
+    .brand span { margin-left: auto; font: 500 12px var(--mono); color: var(--mark); }
+    .side-label { font-size: 13.5px; font-weight: 600; color: #b3bdef; margin-bottom: 10px; }
+    main .side-label { color: var(--text); font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+    .wallet-btn { width: 100%; text-align: left; background: rgb(255 255 255 / .06); border: 1.5px solid transparent; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: block; color: #fff; }
+    .wallet-btn:hover { background: rgb(255 255 255 / .11); }
+    .wallet-btn.active { border-color: var(--mark); background: rgb(255 255 255 / .1); }
+    .wallet-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; font-size: 15px; }
+    .wallet-addr, .wallet-bal { color: #b3bdef; margin-top: 3px; }
+    .action-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .action-row input { width: 78px; padding: 8px 10px; border: 0; border-radius: 7px; font: 400 13px var(--mono); color: var(--text); background: #fff; }
+    button.btn { flex: 1; padding: 8px 13px; border-radius: 7px; border: 1px solid var(--rule); background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; }
+    button.btn:hover { background: var(--desk); }
+    aside button.btn { background: transparent; color: #fff; border-color: #5b68bd; }
+    aside button.btn:hover { background: rgb(255 255 255 / .1); }
+    button.btn.primary { background: var(--mark); color: var(--ink-deep); border-color: var(--mark); font-weight: 700; }
+    button.btn.primary:hover { background: #ffdf70; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .side-foot { margin-top: auto; padding-top: 16px; border-top: 1px solid #36418c; display: flex; gap: 18px; }
+    .side-foot a { color: #fff; }
 
-    /* Sidebar */
-    aside {
-      background: #f8fafc;
-      border-right: 1px solid #e5e7eb;
-      padding: 18px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    @media (max-width: 820px) {
-      aside { border-right: 0; border-bottom: 1px solid #e5e7eb; }
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    .brand img { width: 24px; height: 24px; }
-    .brand strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-    .brand span {
-      margin-left: auto;
-      font-family: ui-monospace, Consolas, monospace;
-      font-size: 11px;
-      color: #6b7280;
-    }
+    main { padding: 30px 34px 56px; min-width: 0; }
+    h1 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; margin: 0 0 6px; }
+    .intro { margin: 0 0 24px; color: var(--quiet); max-width: 46em; }
+    .lookup { display: grid; grid-template-columns: 1.1fr 1.1fr .7fr auto; gap: 14px; align-items: end; padding: 18px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; }
+    .lookup label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+    .lookup input, .receipt input { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid #b9c0df; border-radius: 7px; font: 400 13px var(--mono); color: var(--text); background: #fff; }
+    .lookup input, .lookup button.btn { height: 40px; }
+    .key-row { display: flex; gap: 6px; }
+    .key-row button.btn { flex: 0 0 auto; }
 
-    .side-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #6b7280;
-      margin-bottom: 8px;
-    }
-    .wallet-btn {
-      width: 100%;
-      text-align: left;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 6px;
-      padding: 9px 10px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      display: block;
-      color: #111827;
-    }
-    .wallet-btn:hover { border-color: #cbd5e1; }
-    .wallet-btn.active { border-color: #2563eb; background: #eff6ff; }
-    .wallet-top { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
-    .wallet-addr { color: #6b7280; font-size: 11.5px; margin-top: 2px; }
-    .wallet-bal { margin-top: 6px; font-size: 12px; color: #374151; }
-
-    .action-row { display: flex; gap: 6px; margin-bottom: 8px; }
-    .action-row input {
-      width: 74px;
-      padding: 5px 7px;
-      border: 1px solid #d1d5db;
-      border-radius: 5px;
-      font-size: 12px;
-      font-family: ui-monospace, Consolas, monospace;
-    }
-    button.btn {
-      flex: 1;
-      padding: 6px 10px;
-      border-radius: 5px;
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      color: #111827;
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    button.btn:hover { background: #f3f4f6; }
-    button.btn.primary { background: #111827; color: #ffffff; border-color: #111827; }
-    button.btn.primary:hover { background: #1f2937; }
-    button:disabled { opacity: 0.5; cursor: wait; }
-
-    .side-foot {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid #e5e7eb;
-      display: flex;
-      gap: 12px;
-      font-size: 12px;
-    }
-
-    /* Main workspace */
-    main { padding: 22px 26px 48px; min-width: 0; }
-    .lookup {
-      display: grid;
-      grid-template-columns: 1fr 1fr 220px auto;
-      gap: 10px;
-      align-items: end;
-      padding-bottom: 16px;
-      border-bottom: 1px solid #e5e7eb;
-    }
-    @media (max-width: 1020px) {
-      .lookup { grid-template-columns: 1fr; }
-    }
-    .lookup label {
-      display: block;
-      font-size: 11.5px;
-      color: #6b7280;
-      margin-bottom: 4px;
-    }
-    .lookup input {
-      width: 100%;
-      padding: 7px 9px;
-      border: 1px solid #d1d5db;
-      border-radius: 5px;
-      font-family: ui-monospace, Consolas, monospace;
-      font-size: 12px;
-      color: #111827;
-      background: #ffffff;
-    }
-    .lookup input:focus { outline: none; border-color: #2563eb; }
-
-    .notice {
-      margin-top: 12px;
-      padding: 8px 11px;
-      border-radius: 5px;
-      font-size: 12.5px;
-      display: none;
-      background: #f3f4f6;
-      border: 1px solid #e5e7eb;
-    }
+    .notice { margin-top: 14px; padding: 11px 15px; border-radius: 8px; display: none; background: #e2e6fa; overflow-wrap: anywhere; }
     .notice.show { display: block; }
-    .notice.err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .notice.err { background: var(--bad-tint); color: var(--bad); }
+    .summary-line { margin: 28px 0 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .summary-stats { color: var(--quiet); } .summary-stats b { color: var(--text); font-weight: 700; }
+    .net { font-size: 23px; font-weight: 800; letter-spacing: -.03em; color: var(--text); margin-right: 12px; }
+    .hash-ok { color: var(--good); font-weight: 650; } .hash-bad { color: var(--bad); font-weight: 650; }
 
-    .summary-line {
-      margin: 16px 0 12px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      font-size: 13px;
-    }
-    .summary-stats { color: #374151; }
-    .summary-stats b { color: #111827; }
-    .hash-ok { color: #15803d; font-weight: 600; }
-    .hash-bad { color: #b91c1c; font-weight: 600; }
-
-    /* Explorer table */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      border: 1px solid #e5e7eb;
-      font-size: 12.5px;
-    }
-    th, td {
-      text-align: left;
-      padding: 9px 11px;
-      border-bottom: 1px solid #e5e7eb;
-      vertical-align: top;
-    }
-    th {
-      background: #f9fafb;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #6b7280;
-    }
-    tr.tx-row { cursor: pointer; }
-    tr.tx-row:hover { background: #f9fafb; }
-    tr.tx-detail td { background: #fcfcfd; padding: 12px 14px; }
-    .slot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 780px) { .slot-grid { grid-template-columns: 1fr; } }
-    .raw-box {
-      border: 1px solid #e5e7eb;
-      border-radius: 5px;
-      padding: 9px 11px;
-      background: #ffffff;
-      font-family: ui-monospace, Consolas, monospace;
-      font-size: 11.5px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-    .raw-title { font-size: 11.5px; font-weight: 600; color: #4b5563; margin-bottom: 5px; }
-
-    .logs-wrap { margin-top: 24px; }
-    .logs-pre {
-      margin: 0;
-      padding: 10px 12px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 5px;
-      font-family: ui-monospace, Consolas, monospace;
-      font-size: 11.5px;
-      color: #374151;
-      overflow-x: auto;
-      line-height: 1.55;
-    }
+    .table-wrap { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    th { font-size: 13.5px; font-weight: 600; color: var(--quiet); }
+    tr.tx-row { cursor: pointer; } tr.tx-row:hover { background: #f8f9fe; }
+    tr.tx-detail td { background: #f8f9fe; padding: 18px 16px 20px; }
+    .slot-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .raw-box { border-radius: 8px; padding: 13px 15px; background: var(--ink); color: #dfe4fb; font: 400 12.5px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .raw-box.sealed-box { background: #e6e9f7; color: var(--quiet); }
+    .raw-title { font-weight: 650; margin-bottom: 7px; }
+    .receipt { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .receipt button.btn { flex: 0 0 auto; } .receipt p { margin: 0; color: var(--quiet); }
+    .receipt input { flex: 1 1 320px; }
+    .logs-wrap { margin-top: 34px; }
+    .logs-pre { margin: 0; padding: 15px 17px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 12px; font: 400 12.5px/1.65 var(--mono); color: var(--quiet); overflow-x: auto; }
+    @media (max-width: 1080px) { .lookup { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 820px) { .shell { grid-template-columns: minmax(0, 1fr); } .slot-grid { grid-template-columns: minmax(0, 1fr); } main { padding: 24px 18px 40px; } }
   </style>
 </head>
 <body>
   <div class="shell">
     <aside>
       <div class="brand">
-        <img src="/logo.svg" alt="ring-audit" />
-        <strong>ring-audit</strong>
+        <img src="/mark.svg" alt="" />
+        <strong>RingAudit</strong>
         <span>devnet</span>
       </div>
 
@@ -274,10 +120,15 @@
     </aside>
 
     <main>
+      <h1>Open a payment, then make a receipt</h1>
+      <p class="intro">Your viewing key stays on this computer. A receipt opens one payment and holds no key.</p>
       <form class="lookup" id="inspectForm">
         <div>
           <label for="vkInput">Viewing key (32-byte hex)</label>
-          <input type="text" id="vkInput" spellcheck="false" autocomplete="off" />
+          <div class="key-row">
+            <input type="password" id="vkInput" spellcheck="false" autocomplete="off" />
+            <button type="button" class="btn" id="btnShowKey" aria-pressed="false">Show</button>
+          </div>
         </div>
         <div>
           <label for="addrInput">Shielded address (99-byte hex)</label>
@@ -296,23 +147,23 @@
         <span class="summary-stats">Loading devnet state...</span>
       </div>
 
-      <table>
+      <div class="table-wrap"><table>
         <thead>
           <tr>
             <th>Signature</th>
             <th>Slot</th>
-            <th>Public chain</th>
-            <th>ViewingKey decoded</th>
-            <th>Commitment</th>
+            <th>What everyone sees</th>
+            <th>Opened with your key</th>
+            <th>Fingerprint</th>
           </tr>
         </thead>
         <tbody id="txBody">
-          <tr><td colspan="5" style="color:#6b7280;">Loading...</td></tr>
+          <tr><td colspan="5" style="color:var(--quiet);">Loading...</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="logs-wrap">
-        <div class="side-label">RPC / Prover trace</div>
+        <div class="side-label">Network calls</div>
         <pre class="logs-pre" id="traceLog">waiting...</pre>
       </div>
     </main>
@@ -370,22 +221,22 @@
 
     function renderResult(r) {
       const hashStatus = r.allHashesMatch
-        ? `<span class="hash-ok">Poseidon match ok</span>`
-        : `<span class="hash-bad">No verified hash</span>`;
+        ? `<span class="hash-ok">Every fingerprint matches the chain</span>`
+        : r.unverifiedOutputs > 0
+          ? `<span class="hash-bad">${r.unverifiedOutputs} not yours, not counted</span>`
+          : `<span class="hash-bad">Nothing confirmed</span>`;
 
       document.getElementById("summaryLine").innerHTML = `
         <span class="summary-stats">
-          <b>${r.matchedTxs}</b> matched (${r.scannedEvents} scanned) ·
-          in <b>${esc(r.inflowsSol)} SOL</b> ·
-          out <b>${esc(r.outflowsSol)} SOL</b> ·
-          net <b>${esc(r.netSol)} SOL</b>
+          <span class="net">${esc(r.netSol)} SOL</span>
+          in <b>${esc(r.inflowsSol)}</b>, out <b>${esc(r.outflowsSol)}</b>, from <b>${r.matchedTxs}</b> transaction${r.matchedTxs === 1 ? "" : "s"} (${r.scannedEvents} scanned)
         </span>
         <span>${hashStatus}</span>
       `;
 
       const tbody = document.getElementById("txBody");
       if (!r.txs.length) {
-        tbody.innerHTML = '<tr><td colspan="5" style="color:#6b7280;">No matching outputs for this viewing key.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--quiet);">No matching outputs for this viewing key.</td></tr>';
         return;
       }
 
@@ -395,8 +246,8 @@
 
       tbody.innerHTML = r.txs.map((tx) => {
         const pubCol = tx.chainSlots.map((s) => `${s.encoding} (${s.bytes}B)`).join(", ");
-        const decCol = tx.decodedSlots.map((s) => `${s.kind} ${s.sol} SOL`).join(", ");
-        const commitCol = tx.decodedSlots.every((s) => s.hashMatch !== false) ? "verified" : "mismatch";
+        const decCol = tx.decodedSlots.map((s) => `${s.kind === "unverified" ? "someone else's" : s.kind} ${s.sol} SOL`).join(", ");
+        const commitCol = tx.decodedSlots.every((s) => s.hashMatch !== false) ? "verified" : "not counted";
         const isOpen = tx.signature === expandedSig;
 
         const pubRaw = tx.chainSlots
@@ -409,7 +260,7 @@
             const line2 = s.hashMatch === true
               ? `hash   ${s.computedCommitment} (match)`
               : s.hashMatch === false
-                ? `hash   mismatch`
+                ? `hash   ${s.computedCommitment}\nno match: this deposit belongs to another address, so it is left out of the totals`
                 : `sender ephemeral decrypt -> ${s.counterpartyPk}`;
             return `${line1}\n${line2}`;
           })
@@ -419,29 +270,37 @@
           <tr class="tx-row" data-sig="${esc(tx.signature)}">
             <td class="mono"><a href="${esc(tx.explorerUrl)}" target="_blank" rel="noreferrer">${esc(short(tx.signature, 8, 6))} ↗</a></td>
             <td class="mono">${esc(tx.slot)}</td>
-            <td class="mono" style="color:#6b7280;">${esc(pubCol)}</td>
+            <td class="mono" style="color:var(--quiet);">${esc(pubCol)}</td>
             <td class="mono">${esc(decCol)}</td>
-            <td class="mono" style="color:${commitCol === "verified" ? "#15803d" : "#b91c1c"};">${commitCol}</td>
+            <td class="mono" style="color:${commitCol === "verified" ? "var(--good)" : "var(--bad)"};">${commitCol}</td>
           </tr>
           ${isOpen ? `
             <tr class="tx-detail">
               <td colspan="5">
                 <div class="slot-grid">
                   <div>
-                    <div class="raw-title">On-chain payload (what Solscan sees)</div>
-                    <div class="raw-box">${esc(pubRaw)}</div>
+                    <div class="raw-title">What everyone sees on chain</div>
+                    <div class="raw-box sealed-box">${esc(pubRaw)}</div>
                   </div>
                   <div>
-                    <div class="raw-title">Decrypted with ViewingKey (net ${esc(tx.netDeltaSol)} SOL)</div>
+                    <div class="raw-title">Opened with your key (net ${esc(tx.netDeltaSol)} SOL)</div>
                     <div class="raw-box">${esc(decRaw)}</div>
                   </div>
                 </div>
+                ${tx.decodedSlots.filter((s) => s.kind === "receipt" || s.kind === "sent").map((s) => `
+                  <div class="receipt" data-receipt="${s.index}">
+                    <button type="button" class="btn primary">Make receipt for ${esc(s.sol)} SOL</button>
+                    <p>Opens only this payment. Your other payments stay sealed.</p>
+                  </div>`).join("")}
               </td>
             </tr>
           ` : ""}
         `;
       }).join("");
 
+      for (const box of tbody.querySelectorAll("[data-receipt]")) {
+        box.querySelector("button").onclick = () => makeReceipt(box, expandedSig);
+      }
       for (const row of tbody.querySelectorAll("tr.tx-row")) {
         row.onclick = (e) => {
           if (e.target && e.target.tagName === "A") return;
@@ -449,6 +308,53 @@
           expandedSig = expandedSig === sig ? null : sig;
           renderResult(r);
         };
+      }
+    }
+
+    function currentBundle() {
+      return {
+        viewingKeyHex: document.getElementById("vkInput").value.trim(),
+        shieldedAddressHex: document.getElementById("addrInput").value.trim(),
+      };
+    }
+
+    async function makeReceipt(box, signature) {
+      const asked = box.querySelector("input[data-recipient]");
+      showNotice("Making the receipt...");
+      try {
+        const { link } = await api("/api/receipt", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            bundle: currentBundle(),
+            signature,
+            output: Number(box.dataset.receipt),
+            ...(asked && asked.value.trim() ? { recipient: asked.value.trim() } : {}),
+          }),
+        });
+        showNotice("");
+        box.innerHTML = `
+          <input readonly aria-label="Receipt link" value="${esc(link)}" />
+          <button type="button" class="btn primary">Copy link</button>
+          <a href="${esc(link)}" target="_blank" rel="noreferrer">Open and check</a>`;
+        const btn = box.querySelector("button");
+        btn.onclick = async () => {
+          const field = box.querySelector("input");
+          field.select();
+          try { await navigator.clipboard.writeText(link); } catch { document.execCommand("copy"); }
+          btn.textContent = "Copied";
+        };
+      } catch (e) {
+        if (!asked && e.message.includes("recipient's shielded address")) {
+          const field = document.createElement("input");
+          field.dataset.recipient = "1";
+          field.placeholder = "Recipient's shielded address (198 characters)";
+          field.setAttribute("aria-label", field.placeholder);
+          if (activeWallet === "a" && state) field.value = state.wallets.b.bundle.shieldedAddressHex;
+          box.prepend(field);
+          field.focus();
+          showNotice(field.value ? "You sent this payment. Check that this is the recipient's shielded address, then press the button again." : "You sent this payment. Add the recipient's shielded address, then press the button again.");
+        } else showNotice(e.message, true);
       }
     }
 
@@ -518,6 +424,13 @@
     }
 
     document.getElementById("inspectForm").onsubmit = (e) => { e.preventDefault(); inspectCurrent(); };
+    document.getElementById("btnShowKey").onclick = (e) => {
+      const input = document.getElementById("vkInput");
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      e.currentTarget.textContent = show ? "Hide" : "Show";
+      e.currentTarget.setAttribute("aria-pressed", String(show));
+    };
     document.getElementById("vkInput").oninput = () => setActiveWallet("");
     document.getElementById("addrInput").oninput = () => setActiveWallet("");
 

@@ -5,20 +5,29 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/auditor.test.ts",
+    "test": "node --test src/lib/*.test.ts",
     "check": "node src/check-devnet.ts",
     "demo": "node src/demo-flow.ts",
     "audit": "node src/audit-cli.ts",
-    "start": "node src/server.ts"
+    "start": "node src/server.ts",
+    "receipt": "node src/receipt-cli.ts make",
+    "verify": "node src/receipt-cli.ts verify",
+    "version-check": "node src/version-check.ts",
+    "canary:setup": "node src/canary-setup.ts",
+    "page": "esbuild src/web/page.ts --bundle --minify --format=esm --target=es2022 --outfile=docs/page.js",
+    "daily:setup": "node src/daily-setup.ts"
   },
   "dependencies": {
-    "@heliuslabs/spr": "0.9.0-alpha",
+    "@heliuslabs/spr": "0.10.1-alpha",
+    "@solana-program/system": "^0.14.1",
     "@solana/kit": "^8.6.0",
     "dotenv": "^16.4.7"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "esbuild": "0.28.2",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2"
-  }
+  },
+  "description": "Prove one private Solana payment without sharing a key."
 }

@@ -1,0 +1,45 @@
+name: Version check
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: version-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+      CANARY_SEED: ${{ secrets.CANARY_SEED }}
+    steps:
+      - name: Look for the two secrets
+        id: ready
+        run: |
+          if [ -n "$HELIUS_API_KEY" ] && [ -n "$CANARY_SEED" ]; then echo "ok=1" >> "$GITHUB_OUTPUT";
+          else echo "::notice::HELIUS_API_KEY and CANARY_SEED are not set, so there is nothing to run."; fi
+      - uses: actions/checkout@v7
+        if: steps.ready.outputs.ok
+      - uses: actions/setup-node@v7
+        if: steps.ready.outputs.ok
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+        if: steps.ready.outputs.ok
+      - run: npm run version-check
+        if: steps.ready.outputs.ok
+      - name: Save the result
+        if: steps.ready.outputs.ok
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/status.json
+          git commit -m "chore: daily version check"
+          git pull --rebase
+          git push
+          # a push made by this token does not rebuild the page on its own
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

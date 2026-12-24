@@ -20,6 +20,9 @@ async function main(): Promise<void> {
   console.log("scanned:", res.scannedEvents, "| matched:", res.matchedTxs);
   console.log("inflows:", res.inflowsSol, "SOL | outflows:", res.outflowsSol, "SOL | net:", res.netSol, "SOL");
   console.log("hashes_ok:", res.allHashesMatch);
+  if (res.unverifiedOutputs > 0) {
+    console.log("not counted:", res.unverifiedOutputs, "output(s) that do not belong to this address");
+  }
 
   for (const tx of res.txs) {
     console.log(`  ${tx.signature} slot=${tx.slot} authored=${tx.authored} delta=${tx.netDeltaSol}`);

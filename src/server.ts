@@ -5,6 +5,7 @@ import type { SprClient } from "@heliuslabs/spr/client";
 import {
   connectDevnet,
   depositSol,
+  formatPoolError,
   loadWallet,
   timed,
   transferPrivateSol,
@@ -12,6 +13,9 @@ import {
   type DevnetWallet,
   type TimingLog,
 } from "./lib/spr.ts";
+import { isLocalRequest } from "./lib/local-only.ts";
+import { createReceipt } from "./lib/make-receipt.ts";
+import { encodeReceipt } from "./lib/receipt.ts";
 import {
   inspectViewingBundle,
   resultToCsv,
@@ -21,7 +25,14 @@ import {
 
 const PORT = Number(process.env.PORT ?? "3456");
 const HTML_PATH = path.resolve("public", "index.html");
-const LOGO_PATH = path.resolve("public", "logo.svg");
+const PAGE_URL = process.env.RECEIPT_PAGE ?? "https://square-4.github.io/ring-audit/";
+const STATIC: Record<string, [string, string]> = {
+  "/logo.svg": ["docs/logo.svg", "image/svg+xml; charset=utf-8"],
+  "/mark.svg": ["docs/mark.svg", "image/svg+xml; charset=utf-8"],
+  "/base.css": ["docs/base.css", "text/css; charset=utf-8"],
+  "/fonts/schibsted-grotesk-latin-wght-normal.woff2": ["docs/fonts/schibsted-grotesk-latin-wght-normal.woff2", "font/woff2"],
+  "/fonts/spline-sans-mono-latin-wght-normal.woff2": ["docs/fonts/spline-sans-mono-latin-wght-normal.woff2", "font/woff2"],
+};
 const KEYS_DIR = path.resolve(".keys");
 const RUN_PATH = path.join(KEYS_DIR, "latest-run.json");
 const BUNDLE_PATH = path.join(KEYS_DIR, "latest-bundle.json");
@@ -163,6 +174,10 @@ async function main(): Promise<void> {
   };
 
   const server = http.createServer(async (req, res) => {
+    if (!isLocalRequest(req.headers, PORT)) {
+      sendJson(res, 403, { error: "this page only answers this computer" });
+      return;
+    }
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
     try {
       if (req.method === "GET" && url.pathname === "/") {
@@ -171,9 +186,31 @@ async function main(): Promise<void> {
         return;
       }
 
-      if (req.method === "GET" && url.pathname === "/logo.svg") {
-        res.writeHead(200, { "content-type": "image/svg+xml; charset=utf-8" });
-        res.end(fs.readFileSync(LOGO_PATH, "utf8"));
+      const asset = req.method === "GET" ? STATIC[url.pathname] : undefined;
+      if (asset) {
+        res.writeHead(200, { "content-type": asset[1] });
+        res.end(fs.readFileSync(path.resolve(asset[0])));
+        return;
+      }
+
+      if (req.method === "POST" && url.pathname === "/api/receipt") {
+        const body = await readBody(req);
+        const raw = (body.bundle ?? {}) as Partial<ViewingBundle>;
+        const output = Number(body.output);
+        if (
+          typeof raw.viewingKeyHex !== "string" ||
+          typeof raw.shieldedAddressHex !== "string" ||
+          typeof body.signature !== "string" ||
+          !Number.isInteger(output) ||
+          output < 0
+        ) {
+          sendJson(res, 400, { error: "viewingKeyHex, shieldedAddressHex, signature and output are required" });
+          return;
+        }
+        const bundle = { shieldedAddressHex: raw.shieldedAddressHex, viewingKeyHex: raw.viewingKeyHex };
+        const recipient = typeof body.recipient === "string" ? body.recipient : undefined;
+        const receipt = await createReceipt(st.client, bundle, body.signature, output, recipient);
+        sendJson(res, 200, { receipt, link: `${PAGE_URL}#r=${encodeReceipt(receipt)}` });
         return;
       }
 
@@ -281,7 +318,7 @@ async function main(): Promise<void> {
 
       sendJson(res, 404, { error: "not found" });
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = formatPoolError(err);
       sendJson(res, isBadInput(msg) ? 400 : 500, { error: msg });
     }
   });

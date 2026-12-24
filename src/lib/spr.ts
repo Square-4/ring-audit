@@ -65,6 +65,12 @@ export async function connectDevnet(): Promise<SprClient> {
 }
 
 function loadSeed(file: string): Bytes32 {
+  // The daily check runs where there is no .keys folder.
+  const fromEnv = file === "canary-seed.json" ? process.env.CANARY_SEED?.trim() : undefined;
+  if (fromEnv) {
+    if (!/^[0-9a-f]{64}$/i.test(fromEnv)) throw new Error("CANARY_SEED is not a 64-character hex seed");
+    return new Uint8Array(Buffer.from(fromEnv, "hex")) as Bytes32;
+  }
   const full = path.join(KEYS_DIR, file);
   if (fs.existsSync(full)) {
     const parsed = JSON.parse(fs.readFileSync(full, "utf8")) as { seedHex: string };
@@ -103,11 +109,17 @@ export async function loadWallet(name: string, seedFile: string): Promise<Devnet
 
 export function formatPoolError(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err);
-  const m = /custom program error:\s*(?:0x([0-9a-f]+)|#?(\d+))/i.exec(msg);
-  if (m) {
-    const code = m[1] ? parseInt(m[1], 16) : Number(m[2]);
-    const decoded = decodeShieldedPoolError(code);
-    if (decoded.kind === "known") return `${msg} (${decoded.name})`;
+  // kit wraps the program error, so the code is usually on a nested cause
+  for (let e: unknown = err, depth = 0; e !== undefined && e !== null && depth < 6; depth++) {
+    const text = e instanceof Error ? e.message : String(e);
+    const m = /custom program error:\s*(?:0x([0-9a-f]+)|#?(\d+))/i.exec(text);
+    if (m) {
+      const code = m[1] ? parseInt(m[1], 16) : Number(m[2]);
+      const decoded = decodeShieldedPoolError(code);
+      const name = decoded.kind === "known" ? decoded.name : "unknown to this SDK version";
+      return `${msg} (program error ${code}: ${name})`;
+    }
+    e = e instanceof Error ? e.cause : undefined;
   }
   return msg;
 }

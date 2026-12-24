@@ -15,7 +15,7 @@ import {
   type IndexedShieldedTransaction,
 } from "@heliuslabs/spr/transaction";
 import { backfillAssetRegistry } from "@heliuslabs/spr/wallet";
-import type { TimingLog } from "./spr.ts";
+import { retryTransient, type TimingLog } from "./spr.ts";
 
 export interface ViewingBundle {
   readonly label?: string;
@@ -31,7 +31,8 @@ export interface ChainSlot {
   readonly commitmentHex: string;
 }
 
-export type SlotKind = "deposit" | "receipt" | "change" | "sent";
+/** "unverified" = a public deposit whose commitment does not recompute for this address; never counted. */
+export type SlotKind = "deposit" | "receipt" | "change" | "sent" | "unverified";
 
 export interface DecodedSlot {
   readonly index: number;
@@ -67,6 +68,8 @@ export interface InspectResult {
   readonly outflowsSol: string;
   readonly netSol: string;
   readonly allHashesMatch: boolean;
+  /** Outputs shown but left out of every total because they do not belong to this address. */
+  readonly unverifiedOutputs: number;
   readonly txs: readonly InspectedTx[];
   readonly timings: readonly TimingLog[];
 }
@@ -75,7 +78,7 @@ function toHex(b: Uint8Array): string {
   return Buffer.from(b).toString("hex");
 }
 
-function parseHex(hex: string, bytes: number, field: string): Uint8Array {
+export function parseHex(hex: string, bytes: number, field: string): Uint8Array {
   const s = hex.trim();
   if (!/^[0-9a-fA-F]+$/.test(s) || s.length !== bytes * 2) {
     throw new Error(`${field}: expected ${bytes * 2} hex chars (${bytes} bytes)`);
@@ -101,7 +104,7 @@ function lookupAsset(assets: AssetRegistry, assetId: bigint): { address?: Addres
   }
 }
 
-function deriveTxKeyIfAuthor(tx: IndexedShieldedTransaction, vk: ViewingKey): ViewingKey | undefined {
+export function deriveTxKeyIfAuthor(tx: IndexedShieldedTransaction, vk: ViewingKey): ViewingKey | undefined {
   const pub = tx.txViewingPublicKey;
   const firstNullifier = tx.nullifiers[0];
   if (!pub || !firstNullifier) return undefined;
@@ -150,20 +153,20 @@ function decodeSlot(
         data: new Data(recs),
         ...(dep.ringProgramId ? { ringProgramId: dep.ringProgramId } : {}),
       });
-      if (!Buffer.from(utxo.owner.toBytes()).equals(Buffer.from(addr.signingPublicKey.toBytes()))) {
-        return undefined;
-      }
+      // Deposits are public, so anyone's can be decoded here. Only the commitment, which binds
+      // the owner's keys, shows whose it is.
       const computed = utxo.hash(addr.nullifierPublicKey, treeId, dep.dataHash, dep.ringDataHash);
+      const isOurs = Buffer.from(computed).equals(Buffer.from(slot.outputContext.hash));
       return {
         index,
-        kind: "deposit",
+        kind: isOurs ? "deposit" : "unverified",
         scheme: "proofless",
         asset: utxo.asset,
         lamports: utxo.amount.toString(),
         sol: lamportsToSol(utxo.amount),
         onChainCommitment,
         computedCommitment: toHex(computed),
-        hashMatch: Buffer.from(computed).equals(Buffer.from(slot.outputContext.hash)),
+        hashMatch: isOurs,
       };
     } catch {
       return undefined;
@@ -268,7 +271,7 @@ export async function inspectViewingBundle(
 
     const tags = [addr.confidentialViewTag(), vk.recipientBootstrapViewTag()];
     const t0 = performance.now();
-    const res = await client.getShieldedTransactionsByTags({ tags });
+    const res = await retryTransient(() => client.getShieldedTransactionsByTags({ tags }));
     const events = res.data.flatMap((d) => d.events);
     timings.push({
       op: "photon.getShieldedTransactionsByTags",
@@ -283,7 +286,9 @@ export async function inspectViewingBundle(
       const cleanSig = sig.trim();
       if (!cleanSig || bySig.has(cleanSig)) continue;
       const t1 = performance.now();
-      const bySigRes = await client.getShieldedTransactionsBySignature(cleanSig as Signature);
+      const bySigRes = await retryTransient(() =>
+        client.getShieldedTransactionsBySignature(cleanSig as Signature),
+      );
       timings.push({
         op: `photon.getBySignature(${cleanSig.slice(0, 8)}...)`,
         ms: Math.round(performance.now() - t1),
@@ -298,7 +303,7 @@ export async function inspectViewingBundle(
     let inflows = 0n;
     let outflows = 0n;
     let checkedHashes = 0;
-    let mismatch = false;
+    let unverified = 0;
 
     for (const tx of bySig.values()) {
       const authorKey = deriveTxKeyIfAuthor(tx, vk);
@@ -325,7 +330,7 @@ export async function inspectViewingBundle(
           if (dec) {
             decodedSlots.push(dec);
             if (dec.hashMatch === true) checkedHashes++;
-            if (dec.hashMatch === false) mismatch = true;
+            if (dec.kind === "unverified") unverified++;
             const amt = BigInt(dec.lamports);
             if (dec.kind === "deposit" || dec.kind === "receipt") inflows += amt;
             else if (dec.kind === "sent") outflows += amt;
@@ -361,11 +366,12 @@ export async function inspectViewingBundle(
       shieldedAddressHex: bundle.shieldedAddressHex.trim(),
       viewingPublicKeyHex: toHex(vk.publicKey().toBytes()),
       scannedEvents: bySig.size,
-      matchedTxs: txs.length,
+      matchedTxs: txs.filter((t) => t.decodedSlots.some((s) => s.kind !== "unverified")).length,
       inflowsSol: lamportsToSol(inflows),
       outflowsSol: lamportsToSol(outflows),
       netSol: lamportsToSol(inflows - outflows),
-      allHashesMatch: !mismatch && checkedHashes > 0,
+      allHashesMatch: unverified === 0 && checkedHashes > 0,
+      unverifiedOutputs: unverified,
       txs,
       timings,
     };

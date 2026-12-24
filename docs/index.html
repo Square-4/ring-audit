@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RingAudit: prove one private payment</title>
+  <meta name="description" content="Check a receipt for one private Solana payment against the chain, without any key. Plus a daily check of which Helius Privacy Rings SDK versions still work on devnet.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.devnet.solana.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="RingAudit: prove one private payment">
+  <meta property="og:description" content="Prove one payment. Keep the rest sealed.">
+  <meta property="og:image" content="https://square-4.github.io/ring-audit/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#141d57">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="preload" href="fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./"><img src="mark.svg" alt="">RingAudit</a>
+      <nav aria-label="Main">
+        <a class="keep" href="#versions">Version check</a>
+        <a href="#shows">What a receipt shows</a>
+        <a class="keep" href="https://github.com/Square-4/ring-audit">GitHub</a>
+      </nav>
+    </header>
+    <main class="hero">
+      <div>
+        <h1>Prove <em>one payment.</em> Keep the rest sealed.</h1>
+        <p class="lead">Private payments on Solana hide who was paid and how much. A RingAudit receipt opens a single payment, and anyone can check it against the chain.</p>
+        <form class="checker" id="form">
+          <label for="code">Paste a receipt link</label>
+          <div class="field">
+            <input id="code" autocomplete="off" spellcheck="false" placeholder="https://…#r=eyJ2Ijox…">
+            <button class="go" id="go">Check receipt</button>
+          </div>
+          <div class="tries">
+            <button type="button" id="tryReal">Use the real example</button>
+            <button type="button" id="tryFake">Change its amount to 10 SOL</button>
+          </div>
+        </form>
+        <p class="private">The check runs in your browser. The part of a link after # is never sent to this website. Your browser asks Solana’s public devnet server for the transaction.</p>
+      </div>
+      <div class="slip-wrap">
+        <article class="slip" id="slip" aria-live="polite" aria-busy="true">
+          <div class="slip-head"><span>Receipt</span><span id="when">Checking on devnet…</span></div>
+          <div class="stamp" id="stamp" hidden></div>
+          <p class="amount"><span id="amount">0.01 SOL</span></p>
+          <p class="verdict" id="verdict">Asking Solana devnet about this payment…</p>
+          <dl id="facts"></dl>
+          <ul class="checks" id="checks"></ul>
+        </article>
+      </div>
+    </main>
+  </div>
+</div>
+
+<section id="versions">
+  <div class="wrap">
+    <h2>Is it my code, or did the network change?</h2>
+    <p class="sub">On 24 December 2026 our payments failed with the code still unchanged. The devnet program had moved on, and our SDK had not. This table tries each version of <code>@heliuslabs/spr</code> on devnet so you can tell in seconds.</p>
+    <div class="net">
+      <div><small>Network program last replaced</small><strong id="netWhen">Loading…</strong></div>
+      <div><small>Last checked</small><strong id="checkedWhen">Loading…</strong></div>
+    </div>
+    <p class="stale" id="stale" hidden></p>
+    <div class="scroll" tabindex="0" role="region" aria-label="SDK versions on devnet">
+      <table>
+        <thead><tr><th scope="col">SDK version</th><th scope="col">Deposit</th><th scope="col">Private payment</th><th scope="col">Payment history</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="4">Loading the latest check…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="open" id="shows">
+  <div class="wrap">
+    <h2>One line opened, not the whole statement</h2>
+    <p class="sub">The usual way to prove a private payment is to hand over your viewing key. That key opens every payment you ever made or received. A receipt holds no key.</p>
+    <div class="ledger">
+      <div><h3>Anyone with the receipt sees</h3>
+        <ul><li><mark>The amount and the token</mark></li><li><mark>Who was paid</mark></li><li><mark>When, and in which transaction</mark></li></ul></div>
+      <div><h3>Still sealed</h3>
+        <ul><li>Your balance <span class="sealed" style="width:92px"></span></li><li>Your other payments <span class="sealed" style="width:148px"></span></li><li>Your viewing key and spending key <span class="sealed" style="width:116px"></span></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="attacks">
+  <div class="wrap">
+    <h2>We tried to cheat it</h2>
+    <p class="sub">Each of these is an automatic test in the code, and each fake is refused.</p>
+    <ul class="attacks">
+      <li><b>Change the amount, token or recipient</b><p>The numbers no longer give the fingerprint stored on chain.</p></li>
+      <li><b>Hide a fake fingerprint in a message</b><p>Only fingerprints that the pool program accepted as outputs count. Text elsewhere in the transaction is ignored.</p></li>
+      <li><b>Lock the money to a key the recipient does not own</b><p>The key is compared with the one the recipient published on chain. If they never published one, the receipt says so.</p></li>
+      <li><b>Point to a payment that failed</b><p>A failed transaction moves no money, so it proves nothing.</p></li>
+      <li><b>Count someone else’s deposit as yours</b><p>This was a real bug in our first version. It showed 0.21 SOL when the wallet had received 0.06.</p></li>
+    </ul>
+    <p class="limits"><b>What a receipt does not prove.</b> It shows that the payment was made, not what it was for, and not who the payer is in real life. The same receipt can be shown twice, so compare transaction numbers. A screenshot proves nothing: always open the link.</p>
+  </div>
+</section>
+
+<footer><div class="wrap"><p>Test network only. No real money, and no outside security audit yet. Not made by Helius or Solana.</p><a href="https://github.com/Square-4/ring-audit">Code on GitHub</a></div></footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>

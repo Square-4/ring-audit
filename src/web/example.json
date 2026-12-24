@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "network": "devnet",
+  "signature": "2svAcj5LyooqQGrWeU41UWSSKM8qCFqgTbJkfGYSPJErZ4nYVmafNyX9UQdLqxontmBse3Pe2ygs8cQnzeo9eqxD",
+  "to": "EExjc71sqS2iYrDvKzsPdsFaJ7zzEohX6T9umVZ42B2V",
+  "toNullifierPk": "01fce260bfd17dc1ca74ec85aaa55714e1464371a717cb9b26e33407041beae1",
+  "mint": "11111111111111111111111111111111",
+  "amount": "10000000",
+  "blinding": "2344111117b23601fc6e39f5765a2219122e68478421669eb7f94b0cf40e0dc7",
+  "tree": 0
+}
