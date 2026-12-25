@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-25T17:28:44.741Z",
+ "checkedAt": "2026-12-25T17:39:47.443Z",
  "tools": [
   {
    "id": "kit",
@@ -198,8 +198,7 @@
     {
      "version": "6.0.0",
      "published": "2025-12-02T19:18:47.639Z",
-     "state": "untested",
-     "detail": "HTTP error (429): Too Many Requests"
+     "state": "works"
     }
    ]
   },
@@ -306,7 +305,7 @@
     "orca": {
      "8.0.1": "works",
      "7.0.2": "works",
-     "6.0.0": "untested"
+     "6.0.0": "works"
     },
     "light": {
      "0.23.3": "fails",
