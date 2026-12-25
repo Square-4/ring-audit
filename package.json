@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/lib/*.test.ts",
+    "test": "node --test src/lib/*.test.ts src/tools/*.test.ts",
     "check": "node src/check-devnet.ts",
     "demo": "node src/demo-flow.ts",
     "audit": "node src/audit-cli.ts",
@@ -13,8 +13,9 @@
     "receipt": "node src/receipt-cli.ts make",
     "verify": "node src/receipt-cli.ts verify",
     "version-check": "node src/version-check.ts",
+    "tools-check": "node src/tools-check.ts",
     "canary:setup": "node src/canary-setup.ts",
-    "page": "esbuild src/web/page.ts --bundle --minify --format=esm --target=es2022 --outfile=docs/page.js",
+    "page": "esbuild src/web/board.ts src/web/receipt.ts --bundle --minify --format=esm --target=es2022 --outdir=docs",
     "daily:setup": "node src/daily-setup.ts"
   },
   "dependencies": {

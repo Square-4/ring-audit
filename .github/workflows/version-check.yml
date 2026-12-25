@@ -3,14 +3,33 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
-permissions:
-  contents: write
-  pages: write
+permissions: {}
 concurrency: version-check
 jobs:
-  check:
+  # Runs other people's packages, so it gets no secrets and cannot write to this repo.
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm run tools-check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tools
+          path: docs/tools.json
+
+  rings:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     env:
       HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
       CANARY_SEED: ${{ secrets.CANARY_SEED }}
@@ -22,6 +41,8 @@ jobs:
           else echo "::notice::HELIUS_API_KEY and CANARY_SEED are not set, so there is nothing to run."; fi
       - uses: actions/checkout@v7
         if: steps.ready.outputs.ok
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         if: steps.ready.outputs.ok
         with:
@@ -30,14 +51,39 @@ jobs:
         if: steps.ready.outputs.ok
       - run: npm run version-check
         if: steps.ready.outputs.ok
-      - name: Save the result
+      - uses: actions/upload-artifact@v7
         if: steps.ready.outputs.ok
+        with:
+          name: status
+          path: docs/status.json
+
+  # One check can fail and the other one is still saved.
+  save:
+    needs: [tools, rings]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: new
+          merge-multiple: true
+      - name: Save the results
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The results come from a job that ran outside code: take only the two known files, and only if they are JSON.
+          for f in tools status; do
+            if [ -f "new/$f.json" ] && [ ! -L "new/$f.json" ] && jq -e . "new/$f.json" > /dev/null; then cp "new/$f.json" "docs/$f.json"; fi
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/status.json
+          git add docs/tools.json docs/status.json
+          git diff --cached --quiet && exit 0
           git commit -m "chore: daily version check"
           git pull --rebase
           git push

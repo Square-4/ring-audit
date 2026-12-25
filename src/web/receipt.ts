@@ -1,6 +1,4 @@
 import { decodeReceipt, encodeReceipt, formatReceiptAmount, verifyReceipt, type Receipt, type ReceiptReport } from "../lib/receipt.ts";
-import { versionToUse } from "../lib/recommend.ts";
-import type { Status, StepResult, VersionResult } from "../lib/status.ts";
 import example from "./example.json" with { type: "json" };
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -95,58 +93,6 @@ async function check(input: string | Receipt): Promise<void> {
   }
 }
 
-function step(s: StepResult, better: string | undefined): Node {
-  const box = el("div");
-  const label = { works: "Works", fails: "Fails", untested: "Could not test" }[s.state];
-  const mark = { works: "pass", fails: "fail", untested: "unknown" } as const;
-  box.append(el("span", { class: "state" }, el("i", { class: "dot", "data-s": mark[s.state], "aria-hidden": "true" }, SIGN[mark[s.state]]), label));
-  if (s.state === "fails") {
-    const why =
-      s.error === "MissingAttestation"
-        ? "Devnet now wants signed proof of which prover was used. This version does not send it."
-        : "The network refuses what this version sends.";
-    box.append(el("p", {}, el("code", {}, `${s.code} ${s.error}`), ` ${why}${better ? ` Move to ${better}.` : ""}`));
-  }
-  return box;
-}
-
-function row(v: VersionResult, st: Status): Node {
-  const better = versionToUse(st.versions)?.version;
-  const days = st.history.filter((h) => h.results[v.version]).slice(-30);
-  const bars = el("div", { class: "days", role: "img", "aria-label": `${days.length} day(s) checked, ${days.filter((d) => d.results[v.version]![1] === "works").length} working` });
-  for (const d of days) bars.append(el("i", { "data-s": d.results[v.version]![1], title: `${d.date}: ${d.results[v.version]![1]}` }));
-  return el("tr", {},
-    el("th", { scope: "row" }, v.version, el("small", {}, `Released ${new Date(v.published).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`)),
-    el("td", {}, step(v.deposit, better)), el("td", {}, step(v.transfer, better)), el("td", {}, bars));
-}
-
-async function versions(): Promise<void> {
-  try {
-    const res = await fetch("status.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error(String(res.status));
-    const st = (await res.json()) as Status;
-    $("netWhen").textContent = st.programUpdatedAt ? date(st.programUpdatedAt) : "Date not known";
-    $("checkedWhen").textContent = date(st.checkedAt);
-    const hours = (Date.now() - Date.parse(st.checkedAt)) / 3_600_000;
-    if (hours > 48) {
-      $("stale").hidden = false;
-      $("stale").textContent = `This result is ${Math.floor(hours / 24)} days old. The network may have changed since.`;
-    }
-    const use = versionToUse(st.versions);
-    $("answer").replaceChildren(
-      ...(use
-        ? [el("strong", {}, `Use ${use.version}`), el("span", {}, "It could deposit and pay at the last check."), el("code", {}, `npm install @heliuslabs/spr@${use.version}`)]
-        : [el("strong", {}, "No version is confirmed"), el("span", {}, "None of them could both deposit and pay at the last check. The table shows what happened.")]),
-    );
-    $("answer").dataset.tone = use ? "good" : "warn";
-    $("rows").replaceChildren(...st.versions.map((v) => row(v, st)));
-  } catch {
-    $("netWhen").textContent = $("checkedWhen").textContent = "Not available";
-    $("answer").replaceChildren(el("span", {}, "The latest answer is not available."));
-    $("rows").replaceChildren(el("tr", {}, el("td", { colspan: "4" }, "Could not load the latest check. Reload the page to try again.")));
-  }
-}
-
 const real = example as Receipt;
 const code = $<HTMLInputElement>("code");
 $("form").addEventListener("submit", (e) => { e.preventDefault(); void check(code.value.trim() || real); });
@@ -164,4 +110,3 @@ const fromLink = () => {
 };
 addEventListener("hashchange", fromLink);
 if (!fromLink()) void check(real);
-void versions();

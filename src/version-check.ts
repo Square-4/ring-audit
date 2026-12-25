@@ -6,6 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { SHIELDED_POOL_PROGRAM_ID } from "@heliuslabs/spr";
 import { classify, mergeStatus, versionsToCheck, type Status, type StepResult, type VersionResult } from "./lib/status.ts";
+import { programUpdate, rpcAt } from "./lib/program-date.ts";
 import { getHeliusKey } from "./lib/spr.ts";
 
 const run = promisify(execFile);
@@ -59,30 +60,6 @@ async function checkVersion(base: string, v: { version: string; published: strin
   return { ...v, deposit, transfer };
 }
 
-/** When the program on devnet was last replaced, which is what "the network changed" means here. */
-async function programUpdate(): Promise<{ programSlot?: number; programUpdatedAt?: string }> {
-  const call = async (method: string, params: unknown[]) => {
-    const res = await fetch(`https://devnet.helius-rpc.com/?api-key=${getHeliusKey()}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      signal: AbortSignal.timeout(20_000),
-    });
-    return ((await res.json()) as { result?: any }).result;
-  };
-  try {
-    const program = await call("getAccountInfo", [SHIELDED_POOL_PROGRAM_ID, { encoding: "jsonParsed" }]);
-    const dataAddress = program?.value?.data?.parsed?.info?.programData;
-    if (!dataAddress) return {};
-    const data = await call("getAccountInfo", [dataAddress, { encoding: "base64", dataSlice: { offset: 4, length: 8 } }]);
-    const programSlot = Number(Buffer.from(data.value.data[0], "base64").readBigUInt64LE());
-    const time = await call("getBlockTime", [programSlot]);
-    return { programSlot, ...(time ? { programUpdatedAt: new Date(time * 1000).toISOString() } : {}) };
-  } catch {
-    return {};
-  }
-}
-
 async function main(): Promise<void> {
   getHeliusKey();
   const res = await fetch("https://registry.npmjs.org/@heliuslabs%2fspr", { signal: AbortSignal.timeout(20_000) });
@@ -92,7 +69,7 @@ async function main(): Promise<void> {
   try {
     const [versions, program] = await Promise.all([
       Promise.all(targets.map((t) => checkVersion(base, t))),
-      programUpdate(),
+      programUpdate(rpcAt(`https://devnet.helius-rpc.com/?api-key=${getHeliusKey()}`), SHIELDED_POOL_PROGRAM_ID),
     ]);
     const seen = versions.flatMap((v) => [v.deposit, v.transfer]);
     for (const v of versions) {

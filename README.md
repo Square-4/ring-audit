@@ -2,21 +2,46 @@
 
 # RingAudit
 
-**Prove one payment. Keep the rest sealed.**
+**Is it your code, or did Solana change?**
 
-[Open the live page](https://square-4.github.io/ring-audit/) to check a real receipt, or a fake one. No wallet and no key needed.
+[Open the live page](https://square-4.github.io/ring-audit/) and paste your `package.json`. It shows which of your Solana packages devnet refuses today. No wallet, no key, and your file stays in your browser.
 
-![A RingAudit receipt for 0.01 SOL marked Paid](docs/share.png)
-
-[Helius Solana Privacy Rings](https://github.com/helius-labs/privacy-rings) hide who was paid and how much. That is good until you must prove a payment. The usual way is to hand over your viewing key, which opens every payment you ever made or received. RingAudit has three parts:
+Programs on Solana get replaced, and code that worked yesterday stops. RingAudit has two public parts and one for your own computer:
 
 | Part | What it does |
 |---|---|
-| **Receipt** | Opens one payment. Anyone can check it against the chain. It holds no key. |
-| **Version check** | Tries each version of `@heliuslabs/spr` on devnet and shows which ones still work. |
-| **Inspector** | A page on your own computer that opens your payments and makes receipts. |
+| **Version check** | Every day, tries new and old versions of popular Solana packages on devnet and shows which ones still work. |
+| **[Payment receipt](https://square-4.github.io/ring-audit/receipt.html)** | Proves one private payment made with [Helius Privacy Rings](https://github.com/helius-labs/privacy-rings). Anyone can check it against the chain. It holds no key. |
+| **Inspector** | A page on your own computer that opens your private payments and makes receipts. |
 
-Devnet only. No outside security audit yet. Not made by Helius or Solana.
+Devnet only. No outside security audit yet. Not made by Helius, Solana or any of the projects it tests.
+
+## How the version check works
+
+`npm run tools-check` takes each package in [`src/tools/tools.ts`](src/tools/tools.ts), installs up to five of its releases (the newest, the two feature lines before it and the two majors before that, all from the last two years), and builds one common action with each. Devnet then **simulates** it: the network runs the transaction and says yes or no, but nothing is sent. The results go to [`docs/tools.json`](docs/tools.json).
+
+It is easy to blame a package for our own mistake, so the rules are strict ([`src/tools/result.ts`](src/tools/result.ts), with tests):
+
+- "Fails" needs a refusal by the package's own program on chain. A timeout, an install error or an empty test wallet is "could not test".
+- If no version of a package has ever passed our test, a refusal does not count, because the test may be wrong. The one exception is a refusal that the project itself documents. The page then links to it.
+- "Works" means one action was accepted. It does not mean that every feature works, or that mainnet behaves the same.
+
+The daily job runs other people's packages, so it gets no secrets and cannot write to this repo. Install scripts are off. A second job saves the result.
+
+To add a package, add one line to `tools.ts` and one test file to [`src/tools/probes`](src/tools/probes).
+
+### Helius Privacy Rings, in more detail
+
+On 24 December 2026 payments from this repo failed although the code had not changed. The devnet program had started to require a prover attestation, and `0.9.0-alpha` does not send one (`7091 MissingAttestation`). Helius had explained the reason on 15 December: proofs made on the user's device were turned off for security, so a server makes them now ([recording, 31:45](https://www.youtube.com/watch?v=JtmjoSgd1qU&t=1905s)). The proof system is planned to change again by the end of March 2027, so expect another break. This is about devnet: Helius's [notes for the mainnet v1.1 build](https://github.com/helius-labs/privacy-rings/pull/751) say mainnet still accepts proofs without an attestation. We have not tested mainnet.
+
+`npm run version-check` installs each published version by itself, builds a deposit and a private payment, and **simulates** them. Nothing is sent. Only a refusal by the program counts as "fails". A timeout or a server error is "could not test". Results go to [`docs/status.json`](docs/status.json).
+
+To run it every day on GitHub:
+
+```sh
+npm run canary:setup   # makes a separate throwaway devnet wallet
+npm run daily:setup    # stores its seed and your Helius key as GitHub secrets
+```
 
 ## How a receipt works
 
@@ -45,21 +70,6 @@ A server problem is reported as "not checked", never as a bad receipt.
 
 What the payment was for, who the payer is in real life, or that the money is still unspent. The same receipt can be shown twice, so compare transaction signatures. If the recipient never published a key, the page says so instead of saying "Paid". Devnet may delete old transactions, and then a receipt can no longer be checked.
 
-## Version check
-
-On 24 December 2026 payments from this repo failed although the code had not changed. The devnet program had started to require a prover attestation, and `0.9.0-alpha` does not send one (`7091 MissingAttestation`). Helius had explained the reason on 15 December: proofs made on the user's device were turned off for security, so a server makes them now ([recording, 31:45](https://www.youtube.com/watch?v=JtmjoSgd1qU&t=1905s)). The proof system is planned to change again by the end of March 2027, so expect another break. This is about devnet: Helius's [notes for the mainnet v1.1 build](https://github.com/helius-labs/privacy-rings/pull/751) say mainnet still accepts proofs without an attestation. We have not tested mainnet.
-
-The page starts with one answer, the newest version that can both deposit and pay, and then shows the evidence for each version.
-
-`npm run version-check` installs each published version by itself, builds a deposit and a private payment, and **simulates** them. Nothing is sent. Only a refusal by the program counts as "fails". A timeout or a server error is "could not test". Results go to [`docs/status.json`](docs/status.json).
-
-To run it every day on GitHub:
-
-```sh
-npm run canary:setup   # makes a separate throwaway devnet wallet
-npm run daily:setup    # stores its seed and your Helius key as GitHub secrets
-```
-
 ## Setup
 
 Needs Node 22.18+ (tested on Node 26) and a Helius key from `dashboard.helius.dev`.
@@ -78,7 +88,8 @@ npm start              # http://127.0.0.1:3456
 | `npm run audit -- <bundle.json>` | open all payments of one viewing key |
 | `npm run check` | test the devnet connection |
 | `npm run demo` | deposit and pay on devnet |
-| `npm run page` | rebuild `docs/page.js` |
+| `npm run tools-check [id]` | try the Solana packages on devnet; with an id, only that one |
+| `npm run page` | rebuild the two pages' scripts |
 
 The local page answers only this computer: requests with another `Host` or `Origin` get a 403.
 

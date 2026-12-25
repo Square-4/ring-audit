@@ -25,7 +25,7 @@ import {
 
 const PORT = Number(process.env.PORT ?? "3456");
 const HTML_PATH = path.resolve("public", "index.html");
-const PAGE_URL = process.env.RECEIPT_PAGE ?? "https://square-4.github.io/ring-audit/";
+const PAGE_URL = process.env.RECEIPT_PAGE ?? "https://square-4.github.io/ring-audit/receipt.html";
 const STATIC: Record<string, [string, string]> = {
   "/logo.svg": ["docs/logo.svg", "image/svg+xml; charset=utf-8"],
   "/mark.svg": ["docs/mark.svg", "image/svg+xml; charset=utf-8"],

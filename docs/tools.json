@@ -1,0 +1,323 @@
+{
+ "checkedAt": "2026-12-25T17:13:56.084Z",
+ "tools": [
+  {
+   "id": "kit",
+   "name": "Solana Kit",
+   "pkg": "@solana/kit",
+   "test": "Send SOL",
+   "program": "11111111111111111111111111111111",
+   "weeklyDownloads": 3296500,
+   "versions": [
+    {
+     "version": "8.7.0",
+     "published": "2026-12-18T18:58:32.270Z",
+     "state": "works"
+    },
+    {
+     "version": "8.6.0",
+     "published": "2026-10-28T20:02:03.258Z",
+     "state": "works"
+    },
+    {
+     "version": "8.5.0",
+     "published": "2026-10-13T12:15:14.943Z",
+     "state": "works"
+    },
+    {
+     "version": "7.1.1",
+     "published": "2026-08-18T14:05:23.776Z",
+     "state": "works"
+    },
+    {
+     "version": "6.10.0",
+     "published": "2026-06-16T07:42:12.889Z",
+     "state": "works"
+    }
+   ]
+  },
+  {
+   "id": "web3",
+   "name": "Solana web3.js",
+   "pkg": "@solana/web3.js",
+   "test": "Send SOL",
+   "program": "11111111111111111111111111111111",
+   "weeklyDownloads": 3054374,
+   "versions": [
+    {
+     "version": "3.2.1",
+     "published": "2026-11-10T21:20:14.470Z",
+     "state": "works"
+    },
+    {
+     "version": "3.1.1",
+     "published": "2026-10-19T20:16:20.383Z",
+     "state": "works"
+    },
+    {
+     "version": "3.0.2",
+     "published": "2026-10-07T18:27:08.398Z",
+     "state": "works"
+    },
+    {
+     "version": "1.99.0",
+     "published": "2026-09-08T16:22:13.468Z",
+     "state": "works"
+    }
+   ]
+  },
+  {
+   "id": "spl-token",
+   "name": "SPL Token",
+   "pkg": "@solana/spl-token",
+   "test": "Create a token and mint it",
+   "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+   "programUpdatedAt": "2026-03-25T21:00:25.000Z",
+   "weeklyDownloads": 1635533,
+   "versions": [
+    {
+     "version": "0.4.15",
+     "published": "2026-07-09T17:20:59.813Z",
+     "state": "works"
+    }
+   ]
+  },
+  {
+   "id": "anchor",
+   "name": "Anchor",
+   "pkg": "@anchor-lang/core",
+   "test": "Read a program’s description from the chain and call it",
+   "program": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",
+   "programUpdatedAt": "2026-10-08T05:33:08.000Z",
+   "weeklyDownloads": 33288,
+   "versions": [
+    {
+     "version": "1.2.2",
+     "published": "2026-10-28T15:19:44.008Z",
+     "state": "works"
+    },
+    {
+     "version": "1.1.2",
+     "published": "2026-06-26T15:05:45.536Z",
+     "state": "works"
+    },
+    {
+     "version": "1.0.3",
+     "published": "2026-06-26T15:58:13.366Z",
+     "state": "works"
+    },
+    {
+     "version": "0.32.3",
+     "published": "2026-11-03T16:22:51.468Z",
+     "state": "works"
+    }
+   ]
+  },
+  {
+   "id": "metaplex",
+   "name": "Metaplex Core",
+   "pkg": "@metaplex-foundation/mpl-core",
+   "test": "Create an NFT",
+   "program": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
+   "programUpdatedAt": "2026-10-09T21:17:06.000Z",
+   "weeklyDownloads": 50247,
+   "versions": [
+    {
+     "version": "1.10.0",
+     "published": "2026-04-16T21:01:01.444Z",
+     "state": "works"
+    },
+    {
+     "version": "1.9.1",
+     "published": "2026-04-02T16:27:46.899Z",
+     "state": "works"
+    },
+    {
+     "version": "1.8.1",
+     "published": "2026-04-02T16:20:13.216Z",
+     "state": "works"
+    }
+   ]
+  },
+  {
+   "id": "squads",
+   "name": "Squads",
+   "pkg": "@sqds/multisig",
+   "test": "Create a shared wallet",
+   "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
+   "programUpdatedAt": "2026-03-06T16:10:33.000Z",
+   "weeklyDownloads": 68910,
+   "versions": [
+    {
+     "version": "2.1.4",
+     "published": "2025-06-16T15:03:37.352Z",
+     "state": "works"
+    }
+   ]
+  },
+  {
+   "id": "meteora",
+   "name": "Meteora launch curve",
+   "pkg": "@meteora-ag/dynamic-bonding-curve-sdk",
+   "test": "Set up a token launch",
+   "program": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",
+   "programUpdatedAt": "2026-10-08T05:33:08.000Z",
+   "weeklyDownloads": 49843,
+   "versions": [
+    {
+     "version": "2.0.1",
+     "published": "2026-11-26T04:37:58.921Z",
+     "state": "works"
+    },
+    {
+     "version": "1.5.13",
+     "published": "2026-09-24T09:56:11.992Z",
+     "state": "works"
+    }
+   ]
+  },
+  {
+   "id": "orca",
+   "name": "Orca Whirlpools",
+   "pkg": "@orca-so/whirlpools",
+   "test": "Swap SOL for a test dollar",
+   "program": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",
+   "programUpdatedAt": "2026-02-03T08:35:35.000Z",
+   "weeklyDownloads": 38494,
+   "versions": [
+    {
+     "version": "8.0.1",
+     "published": "2026-06-17T15:21:46.018Z",
+     "state": "works"
+    },
+    {
+     "version": "7.0.2",
+     "published": "2026-03-25T18:12:08.915Z",
+     "state": "works"
+    },
+    {
+     "version": "6.0.0",
+     "published": "2025-12-02T19:18:47.639Z",
+     "state": "works"
+    }
+   ]
+  },
+  {
+   "id": "light",
+   "name": "Light Protocol",
+   "pkg": "@lightprotocol/stateless.js",
+   "test": "Compress SOL",
+   "program": "SySTEM1eSU2p4BGQfQpimFEWWSC1XDFeun3Nqzz3rT7",
+   "confirmed": {
+    "code": 6068,
+    "name": "WithdrawalOnly",
+    "text": "Light replaced its programs on 18 December 2026. People can take SOL out, but no longer put it in, with any version. Light says mainnet runs the same code.",
+    "source": "https://github.com/Lightprotocol/light-protocol/pull/2398"
+   },
+   "programUpdatedAt": "2026-12-18T02:18:08.000Z",
+   "weeklyDownloads": 3715,
+   "versions": [
+    {
+     "version": "0.23.3",
+     "published": "2026-03-30T18:58:29.879Z",
+     "state": "fails",
+     "error": "6068 WithdrawalOnly"
+    },
+    {
+     "version": "0.22.0",
+     "published": "2025-06-17T02:26:12.216Z",
+     "state": "fails",
+     "error": "6068 WithdrawalOnly"
+    },
+    {
+     "version": "0.21.0",
+     "published": "2025-05-05T10:04:28.222Z",
+     "state": "fails",
+     "error": "6068 WithdrawalOnly"
+    }
+   ]
+  },
+  {
+   "id": "magicblock",
+   "name": "MagicBlock",
+   "pkg": "@magicblock-labs/ephemeral-rollups-sdk",
+   "test": "Top up a fast-lane balance",
+   "program": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+   "programUpdatedAt": "2026-12-08T11:05:57.000Z",
+   "weeklyDownloads": 3773,
+   "versions": [
+    {
+     "version": "0.20.2",
+     "published": "2026-12-21T12:19:36.540Z",
+     "state": "works"
+    },
+    {
+     "version": "0.18.3",
+     "published": "2026-12-21T12:19:28.778Z",
+     "state": "works"
+    },
+    {
+     "version": "0.17.3",
+     "published": "2026-09-24T07:42:17.606Z",
+     "state": "works"
+    }
+   ]
+  }
+ ],
+ "history": [
+  {
+   "date": "2026-12-25",
+   "results": {
+    "kit": {
+     "8.7.0": "works",
+     "8.6.0": "works",
+     "8.5.0": "works",
+     "7.1.1": "works",
+     "6.10.0": "works"
+    },
+    "web3": {
+     "3.2.1": "works",
+     "3.1.1": "works",
+     "3.0.2": "works",
+     "1.99.0": "works"
+    },
+    "spl-token": {
+     "0.4.15": "works"
+    },
+    "anchor": {
+     "1.2.2": "works",
+     "1.1.2": "works",
+     "1.0.3": "works",
+     "0.32.3": "works"
+    },
+    "metaplex": {
+     "1.10.0": "works",
+     "1.9.1": "works",
+     "1.8.1": "works"
+    },
+    "squads": {
+     "2.1.4": "works"
+    },
+    "meteora": {
+     "2.0.1": "works",
+     "1.5.13": "works"
+    },
+    "orca": {
+     "8.0.1": "works",
+     "7.0.2": "works",
+     "6.0.0": "works"
+    },
+    "light": {
+     "0.23.3": "fails",
+     "0.22.0": "fails",
+     "0.21.0": "fails"
+    },
+    "magicblock": {
+     "0.20.2": "works",
+     "0.18.3": "works",
+     "0.17.3": "works"
+    }
+   }
+  }
+ ]
+}
