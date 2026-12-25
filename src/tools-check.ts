@@ -73,7 +73,12 @@ async function checkRelease(base: string, tool: Tool, r: { version: string; publ
   for (const f of ["base.mjs", `${tool.id}.mjs`]) fs.copyFileSync(path.join(PROBES, f), path.join(dir, f));
   const attempt = async () => judge(await tryOnce(dir, tool.id), tool.program, tool.confirmed);
   let verdict = await attempt();
-  if (verdict.state !== "works") verdict = await attempt();
+  // The public server refuses calls when it is busy, so wait longer before each new try.
+  for (const wait of [2_000, 10_000, 20_000]) {
+    if (verdict.state === "works") break;
+    await new Promise((r) => setTimeout(r, wait));
+    verdict = await attempt();
+  }
   return { ...r, ...verdict };
 }
 
