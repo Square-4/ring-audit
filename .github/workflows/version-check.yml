@@ -83,7 +83,8 @@ jobs:
           for f in tools status; do
             if [ -f "new/$f.json" ] && [ ! -L "new/$f.json" ] && jq -e . "new/$f.json" > /dev/null; then cp "new/$f.json" "docs/$f.json"; fi
           done
-          node src/make-feed.ts
+          # A problem in the feed must not stop the results from being saved.
+          node src/make-feed.ts || echo "::warning::feed.xml was not updated"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/tools.json docs/status.json docs/feed.xml

@@ -82,3 +82,26 @@ test("escapes XML special characters in titles and descriptions", () => {
   assert.match(xml, /<rss version="2\.0"/);
   assert.match(xml, /<\/rss>\s*$/);
 });
+
+const days = (...states: string[]) =>
+  buildFeedItems(
+    { ...baseTools, tools: [baseTools.tools[0]!], history: states.map((s, i) => ({ date: `2026-12-0${i + 1}`, results: { kit: { "8.7.0": s } } })) },
+    { checkedAt: baseStatus.checkedAt, versions: [] },
+  ).filter((i) => i.guid.startsWith("ringaudit-change-")).map((i) => i.title);
+
+test("a day that could not be tested is not reported as a change", () => {
+  assert.deepEqual(days("works", "untested", "works"), []);
+});
+
+test("a break is still reported after a day that could not be tested", () => {
+  assert.deepEqual(days("works", "untested", "fails", "works"), [
+    "Solana Kit (@solana/kit) 8.7.0 stopped working on devnet",
+    "Solana Kit (@solana/kit) 8.7.0 works again on devnet",
+  ]);
+});
+
+test("a link that is not on GitHub is not passed on", () => {
+  const t = { ...baseTools.tools[1]!, confirmed: { source: "javascript:alert(1)" } };
+  const [item] = buildFeedItems({ ...baseTools, tools: [t], history: [] }, { checkedAt: baseStatus.checkedAt, versions: [] });
+  assert.equal(item!.link, "https://square-4.github.io/ring-audit/#tool-light");
+});

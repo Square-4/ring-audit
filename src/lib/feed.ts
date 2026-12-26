@@ -62,27 +62,24 @@ export function buildFeedItems(tools: FeedToolsData, status: FeedStatusData): Fe
   const toolsDate = tools.checkedAt.slice(0, 10);
   const statusDate = status.checkedAt.slice(0, 10);
 
-  // 1. State transitions in tools.json history (works <-> fails).
-  const tHist = [...(tools.history ?? [])].sort((a, b) => a.date.localeCompare(b.date));
-  for (let i = 1; i < tHist.length; i++) {
-    const prev = tHist[i - 1].results;
-    const curr = tHist[i].results;
-    const date = tHist[i].date;
-    for (const [id, versions] of Object.entries(curr)) {
+  // 1. Changes between works and fails. A day without a clear answer is skipped, so it is never news.
+  const last = new Map<string, string>();
+  for (const { date, results } of [...(tools.history ?? [])].sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const [id, versions] of Object.entries(results)) {
       const tool = tools.tools.find((t) => t.id === id);
       const label = tool ? `${tool.name} (${tool.pkg})` : id;
       for (const [ver, state] of Object.entries(versions)) {
-        const before = prev[id]?.[ver];
-        if (before && before !== state && (before === "works" || state === "works")) {
-          const verb = state === "fails" ? "stopped working" : "works again";
-          items.push({
-            guid: `ringaudit-change-${id}-${ver}-${before}-${state}-${date}`,
-            title: `${label} ${ver} ${verb} on devnet`,
-            link: `${SITE}#tools`,
-            pubDate: rfc822(`${date}T00:00:00.000Z`),
-            description: `On ${date}, ${label} ${ver} changed from ${before} to ${state} on Solana devnet.`,
-          });
-        }
+        if (state !== "works" && state !== "fails") continue;
+        const before = last.get(`${id} ${ver}`);
+        last.set(`${id} ${ver}`, state);
+        if (!before || before === state) continue;
+        items.push({
+          guid: `ringaudit-change-${id}-${ver}-${before}-${state}-${date}`,
+          title: `${label} ${ver} ${state === "fails" ? "stopped working" : "works again"} on devnet`,
+          link: `${SITE}#tool-${id}`,
+          pubDate: rfc822(`${date}T00:00:00.000Z`),
+          description: `On ${date}, ${label} ${ver} changed from ${before} to ${state} on Solana devnet.`,
+        });
       }
     }
   }
@@ -93,7 +90,9 @@ export function buildFeedItems(tools: FeedToolsData, status: FeedStatusData): Fe
     if (!failing.length) continue;
     const list = failing.map((v) => (v.error ? `${v.version} (${v.error})` : v.version)).join(", ");
     const reason = tool.confirmed?.text ? ` ${tool.confirmed.text}` : "";
-    const link = tool.confirmed?.source || `${SITE}#tools`;
+    // The data comes from a job that runs outside code, so only GitHub links are passed on.
+    const source = tool.confirmed?.source ?? "";
+    const link = source.startsWith("https://github.com/") ? source : `${SITE}#tool-${tool.id}`;
     items.push({
       guid: `ringaudit-fail-${tool.id}-${failing.map((v) => `${v.version}:${v.error ?? ""}`).join("|")}`,
       title: `${tool.name}: ${failing.length === tool.versions.length ? "all tested versions fail" : `${failing.length} version(s) fail`} on devnet`,
