@@ -1,6 +1,7 @@
 import * as d from "@meteora-ag/dynamic-bonding-curve-sdk";
-import { Connection, Keypair, PublicKey } from "@solana/web3.js";
-import { PAYER, RPC, probe, web3v1 } from "./base.mjs";
+import { PAYER, RPC, kit, probe, web3v1 } from "./base.mjs";
+
+const SOL = "So11111111111111111111111111111111111111112";
 
 // The plain example from Meteora's own documentation, with one fixed fee.
 const curve = () =>
@@ -21,13 +22,28 @@ const curve = () =>
     migrationQuoteThreshold: 1,
   });
 
-await probe(async () => {
+/** Before version 3 the SDK was built on web3.js. */
+async function withWeb3() {
+  const { Connection, Keypair, PublicKey } = await import("@solana/web3.js");
   const payer = new PublicKey(PAYER);
-  const client = new d.DynamicBondingCurveClient(new Connection(RPC, "confirmed"), "confirmed");
-  const make = client.partner.createConfig2 ?? client.partner.createConfig;
-  const tx = await make.call(client.partner, {
-    ...curve(), payer, config: Keypair.generate().publicKey, feeClaimer: payer, leftoverReceiver: payer,
-    quoteMint: new PublicKey("So11111111111111111111111111111111111111112"),
+  const { partner } = new d.DynamicBondingCurveClient(new Connection(RPC, "confirmed"), "confirmed");
+  const make = partner.createConfig2 ?? partner.createConfig;
+  const tx = await make.call(partner, {
+    ...curve(), payer, config: Keypair.generate().publicKey, feeClaimer: payer, leftoverReceiver: payer, quoteMint: new PublicKey(SOL),
   });
   return web3v1(tx.instructions);
-});
+}
+
+/** Version 3 moved to Solana Kit. */
+async function withKit() {
+  const k = await import("@solana/kit");
+  const payer = k.createNoopSigner(k.address(PAYER));
+  const { partner } = new d.DynamicBondingCurveClient(k.createSolanaRpc(RPC));
+  const { instructions } = await partner.createConfig2({
+    ...curve(), payer, config: await k.generateKeyPairSigner(), feeClaimer: payer.address, leftoverReceiver: payer.address,
+    quoteMint: k.address(SOL), transferFeeParameters: null,
+  });
+  return kit(k, instructions);
+}
+
+await probe(() => ("createDbcProgram" in d ? withWeb3() : withKit()));
