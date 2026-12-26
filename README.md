@@ -10,7 +10,7 @@ Programs on Solana get replaced, and code that worked yesterday stops. RingAudit
 
 | Part | What it does |
 |---|---|
-| **Version check** | Every day, tries new and old versions of popular Solana packages on devnet and shows which ones still work. |
+| **Version check** | Every day, tries new and old versions of popular Solana packages on devnet and shows which ones still work. Subscribe to alerts via [RSS (`docs/feed.xml`)](https://square-4.github.io/ring-audit/feed.xml). |
 | **[Payment receipt](https://square-4.github.io/ring-audit/receipt.html)** | Proves one private payment made with [Helius Privacy Rings](https://github.com/helius-labs/privacy-rings). Anyone can check it against the chain. It holds no key. |
 | **Inspector** | A page on your own computer that opens your private payments and makes receipts. |
 

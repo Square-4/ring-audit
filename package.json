@@ -16,6 +16,7 @@
     "tools-check": "node src/tools-check.ts",
     "canary:setup": "node src/canary-setup.ts",
     "page": "esbuild src/web/board.ts src/web/receipt.ts --bundle --minify --format=esm --target=es2022 --outdir=docs",
+    "feed": "node src/make-feed.ts",
     "daily:setup": "node src/daily-setup.ts"
   },
   "dependencies": {
