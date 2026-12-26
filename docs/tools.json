@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-26T09:52:01.374Z",
+ "checkedAt": "2026-12-26T10:18:39.375Z",
  "tools": [
   {
    "id": "kit",
@@ -164,6 +164,12 @@
    "programUpdatedAt": "2026-10-08T05:33:08.000Z",
    "weeklyDownloads": 48796,
    "versions": [
+    {
+     "version": "3.0.0",
+     "published": "2026-12-26T10:00:23.085Z",
+     "state": "untested",
+     "detail": "this.rpc.getEpochInfo(...).send is not a function"
+    },
     {
      "version": "2.0.1",
      "published": "2026-11-26T04:37:58.921Z",
@@ -353,6 +359,7 @@
      "2.1.4": "works"
     },
     "meteora": {
+     "3.0.0": "untested",
      "2.0.1": "works",
      "1.5.13": "works"
     },

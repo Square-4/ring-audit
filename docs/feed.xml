@@ -5,27 +5,27 @@
     <link>https://square-4.github.io/ring-audit/</link>
     <description>Daily devnet simulation checks for popular Solana packages and Helius Privacy Rings.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 26 Dec 2026 09:52:01 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 10:18:39 GMT</lastBuildDate>
     <atom:link href="https://square-4.github.io/ring-audit/feed.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Light Protocol: all tested versions fail on devnet</title>
       <link>https://github.com/Lightprotocol/light-protocol/pull/2398</link>
       <guid isPermaLink="false">ringaudit-fail-light-0.23.3:6068 WithdrawalOnly|0.22.0:6068 WithdrawalOnly|0.21.0:6068 WithdrawalOnly</guid>
-      <pubDate>Sat, 26 Dec 2026 09:52:01 GMT</pubDate>
+      <pubDate>Sat, 26 Dec 2026 10:18:39 GMT</pubDate>
       <description>@lightprotocol/stateless.js failed on Solana devnet: 0.23.3 (6068 WithdrawalOnly), 0.22.0 (6068 WithdrawalOnly), 0.21.0 (6068 WithdrawalOnly). Light replaced its programs on 18 December 2026. People can take SOL out, but no longer put it in, with any version. Light says mainnet runs the same code.</description>
     </item>
     <item>
       <title>Helius Privacy Rings 0.9.0-alpha fails on devnet</title>
       <link>https://square-4.github.io/ring-audit/#rings</link>
       <guid isPermaLink="false">ringaudit-spr-fail-0.9.0-alpha-payment error 7091 MissingAttestation</guid>
-      <pubDate>Sat, 26 Dec 2026 09:51:02 GMT</pubDate>
+      <pubDate>Sat, 26 Dec 2026 10:17:22 GMT</pubDate>
       <description>@heliuslabs/spr 0.9.0-alpha: payment error 7091 MissingAttestation. Use 0.10.1-alpha on devnet.</description>
     </item>
     <item>
-      <title>Daily check (2026-12-26): 11 tools, 32 versions, 4 failing</title>
+      <title>Daily check (2026-12-26): 11 tools, 33 versions, 4 failing</title>
       <link>https://square-4.github.io/ring-audit/</link>
       <guid isPermaLink="false">ringaudit-check-2026-12-26-2026-12-26-4</guid>
-      <pubDate>Sat, 26 Dec 2026 09:52:01 GMT</pubDate>
+      <pubDate>Sat, 26 Dec 2026 10:18:39 GMT</pubDate>
       <description>Simulated on Solana devnet. 4 tested version(s) currently refused by their program. Check your package.json at https://square-4.github.io/ring-audit/</description>
     </item>
   </channel>
