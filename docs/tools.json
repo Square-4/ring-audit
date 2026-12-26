@@ -1,5 +1,5 @@
 {
- "checkedAt": "2026-12-25T17:39:47.443Z",
+ "checkedAt": "2026-12-26T09:52:01.374Z",
  "tools": [
   {
    "id": "kit",
@@ -7,7 +7,7 @@
    "pkg": "@solana/kit",
    "test": "Send SOL",
    "program": "11111111111111111111111111111111",
-   "weeklyDownloads": 3296500,
+   "weeklyDownloads": 3232385,
    "versions": [
     {
      "version": "8.7.0",
@@ -42,7 +42,7 @@
    "pkg": "@solana/web3.js",
    "test": "Send SOL",
    "program": "11111111111111111111111111111111",
-   "weeklyDownloads": 3054374,
+   "weeklyDownloads": 2918747,
    "versions": [
     {
      "version": "3.2.1",
@@ -73,7 +73,7 @@
    "test": "Create a token and mint it",
    "program": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
    "programUpdatedAt": "2026-03-25T21:00:25.000Z",
-   "weeklyDownloads": 1635533,
+   "weeklyDownloads": 1515141,
    "versions": [
     {
      "version": "0.4.15",
@@ -89,7 +89,7 @@
    "test": "Read a program’s description from the chain and call it",
    "program": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",
    "programUpdatedAt": "2026-10-08T05:33:08.000Z",
-   "weeklyDownloads": 33288,
+   "weeklyDownloads": 31246,
    "versions": [
     {
      "version": "1.2.2",
@@ -120,7 +120,7 @@
    "test": "Create an NFT",
    "program": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
    "programUpdatedAt": "2026-10-09T21:17:06.000Z",
-   "weeklyDownloads": 50247,
+   "weeklyDownloads": 49633,
    "versions": [
     {
      "version": "1.10.0",
@@ -146,7 +146,7 @@
    "test": "Create a shared wallet",
    "program": "SQDS4ep65T869zMMBKyuUq6aD6EgTu8psMjkvj52pCf",
    "programUpdatedAt": "2026-03-06T16:10:33.000Z",
-   "weeklyDownloads": 68910,
+   "weeklyDownloads": 66718,
    "versions": [
     {
      "version": "2.1.4",
@@ -162,7 +162,7 @@
    "test": "Set up a token launch",
    "program": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",
    "programUpdatedAt": "2026-10-08T05:33:08.000Z",
-   "weeklyDownloads": 49843,
+   "weeklyDownloads": 48796,
    "versions": [
     {
      "version": "2.0.1",
@@ -183,7 +183,7 @@
    "test": "Swap SOL for a test dollar",
    "program": "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc",
    "programUpdatedAt": "2026-02-03T08:35:35.000Z",
-   "weeklyDownloads": 38494,
+   "weeklyDownloads": 37361,
    "versions": [
     {
      "version": "8.0.1",
@@ -215,7 +215,7 @@
     "source": "https://github.com/Lightprotocol/light-protocol/pull/2398"
    },
    "programUpdatedAt": "2026-12-18T02:18:08.000Z",
-   "weeklyDownloads": 3715,
+   "weeklyDownloads": 3491,
    "versions": [
     {
      "version": "0.23.3",
@@ -244,7 +244,7 @@
    "test": "Top up a fast-lane balance",
    "program": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
    "programUpdatedAt": "2026-12-08T11:05:57.000Z",
-   "weeklyDownloads": 3773,
+   "weeklyDownloads": 3559,
    "versions": [
     {
      "version": "0.20.2",
@@ -267,6 +267,60 @@
  "history": [
   {
    "date": "2026-12-25",
+   "results": {
+    "kit": {
+     "8.7.0": "works",
+     "8.6.0": "works",
+     "8.5.0": "works",
+     "7.1.1": "works",
+     "6.10.0": "works"
+    },
+    "web3": {
+     "3.2.1": "works",
+     "3.1.1": "works",
+     "3.0.2": "works",
+     "1.99.0": "works"
+    },
+    "spl-token": {
+     "0.4.15": "works"
+    },
+    "anchor": {
+     "1.2.2": "works",
+     "1.1.2": "works",
+     "1.0.3": "works",
+     "0.32.3": "works"
+    },
+    "metaplex": {
+     "1.10.0": "works",
+     "1.9.1": "works",
+     "1.8.1": "works"
+    },
+    "squads": {
+     "2.1.4": "works"
+    },
+    "meteora": {
+     "2.0.1": "works",
+     "1.5.13": "works"
+    },
+    "orca": {
+     "8.0.1": "works",
+     "7.0.2": "works",
+     "6.0.0": "works"
+    },
+    "light": {
+     "0.23.3": "fails",
+     "0.22.0": "fails",
+     "0.21.0": "fails"
+    },
+    "magicblock": {
+     "0.20.2": "works",
+     "0.18.3": "works",
+     "0.17.3": "works"
+    }
+   }
+  },
+  {
+   "date": "2026-12-26",
    "results": {
     "kit": {
      "8.7.0": "works",
